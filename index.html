@@ -81,23 +81,26 @@ const Y='FSHW';
 const start=[D('Traumhaus skizzieren','Zuhause',20,2,Y,'egal','','Mit einer Flasche Wein'),D('Fondue-Abend','Zuhause',35,3,'HW','egal'),D('Pasta selber machen','Zuhause',15,2,Y,'egal'),D('Filmabend mit Motto','Zuhause',10,3,Y,'egal'),D('Guetzli backen','Zuhause',15,2,'W','egal'),D('Blind-Degustation','Zuhause',25,2,Y,'egal','','Schoggi, Käse oder Wein'),D('Brettspielabend','Zuhause',0,2,Y,'egal'),D('Apéro im Café Blumenmarkt','Draussen',30,2,'FSH','schön','St. Gallen'),D('Spaziergang auf Drei Weieren','Draussen',0,2,Y,'schön','St. Gallen'),D('Picknick im Stadtpark','Draussen',20,2,'FS','schön','St. Gallen'),D('Baden in den Drei Weieren','Draussen',0,3,'S','schön','St. Gallen'),D('Stiftsbibliothek','Drinnen',40,1,Y,'egal','St. Gallen'),D('Textilmuseum','Drinnen',30,2,Y,'egal','St. Gallen'),D('Bibliothek: Buch füreinander wählen','Drinnen',0,1,Y,'schlecht','St. Gallen'),D('Kinoabend','Drinnen',40,3,Y,'egal','St. Gallen')];
 function load(){try{const s=JSON.parse(localStorage.getItem('datedate'));if(s&&s.ideas)return s}catch(e){}return{ideas:start,done:[],f:{b:'',o:'Alle',h:'',w:'egal'}}}
 const S=load();
+const LV=['','tief','mittel','hoch'],lv=c=>c>30?3:c>15?2:1;
+if(S.v!==2){[...S.ideas,...S.done].forEach(e=>e.c=lv(+e.c||0));S.f.b='';S.v=2}
 const save=()=>{try{localStorage.setItem('datedate',JSON.stringify(S))}catch(e){toast('Speichern nicht möglich')}};
 function toast(t){$('toast').textContent=t;clearTimeout(toast.i);toast.i=setTimeout(()=>$('toast').textContent='',4000)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const info=d=>[d.o,d.p,d.c?'ca. CHF '+d.c:'gratis',d.h+' Std.',d.n].filter(Boolean).join(' · ');
+const info=d=>[d.o,d.p,'Kosten '+LV[d.c],d.h+' Std.',d.n].filter(Boolean).join(' · ');
 
 /* Neigen */
 let gx=0,gy=0,tX=0,tY=0,vx=0,vy=0,base=null,asked=false,seen=false,tiltState='Antippen zum Aktivieren';
 const clamp=v=>Math.max(-1,Math.min(1,v));
 function onTilt(e){if(e.gamma==null)return;seen=true;const a=(screen.orientation&&screen.orientation.angle)??window.orientation??0;
 let lr=e.gamma,fb=e.beta;if(a===90){lr=e.beta;fb=-e.gamma}else if(a===270||a===-90){lr=-e.beta;fb=e.gamma}else if(a===180){lr=-e.gamma;fb=-e.beta}
-if(base===null)base=fb;base+=(fb-base)*.004;gx=clamp(lr/25);gy=clamp((fb-base)/25)}
+if(base===null)base=fb;base+=(fb-base)*.004;gx=clamp(lr/50);gy=clamp((fb-base)/50)}
 function askTilt(done=()=>{}){if(!window.DeviceOrientationEvent){tiltState='Von diesem Gerät nicht unterstützt';return done()}
 const on=()=>{addEventListener('deviceorientation',onTilt);setTimeout(()=>{tiltState=seen?'Aktiv':'Keine Sensordaten in dieser Ansicht';done()},800)};
 if(asked)return on();asked=true;
 if(DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')on();else{asked=false;tiltState='Nicht erlaubt: Safari ganz schliessen und neu öffnen';done()}}).catch(()=>{asked=false;tiltState='Hier blockiert';done()});else on()}
-function tilt(){vx=(vx+(gx-tX)*.035)*.87;vy=(vy+(gy-tY)*.035)*.87;tX+=vx;tY+=vy;
-const free=$('veil').classList.contains('on')?0:1,c=$('circle').style;c.marginLeft=tX*innerWidth*.22*free+'px';c.marginTop=tY*innerHeight*.12*free+'px'}
+function tilt(){vx=(vx+(gx-tX)*.018)*.86;vy=(vy+(gy-tY)*.018)*.86;tX+=vx;tY+=vy;
+const free=$('veil').classList.contains('on')?0:1,c=$('circle').style;c.marginLeft=tX*innerWidth*.22*free+'px';c.marginTop=tY*innerHeight*.12*free+'px';
+const base=Math.min(innerWidth*.52,230),q=Math.min(1,Math.abs(tX))*free;c.width=base*(1-.32*q)+'px';c.height=base*(1+.14*q)+'px'}
 
 /* Hintergrund */
 const cv=$('bg'),x=cv.getContext('2d');let W,H,speed=1,target=1,t=0,prev=0;
@@ -129,7 +132,7 @@ let pick=null,busy=false,timer;
 function pool(){const f=S.f,wt=f.wm==='auto'?live||'egal':f.wm;return S.ideas.filter(d=>d.s.includes(season[0])&&(f.b===''||d.c<=+f.b)&&(f.o==='Alle'||d.o===f.o)&&(f.h===''||d.h<=+f.h)&&(wt==='egal'||d.w==='egal'||d.w===wt))}
 function choose(){let p=pool();if(!p.length)return null;if(p.length>1&&pick)p=p.filter(d=>d.id!==pick.id);
 const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
-const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=25?(d.c<last.c?3:.3):1));
+const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
 let r=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((d,i)=>(r-=w[i])<0)||p[0]}
 function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');$('veil').classList.remove('on')}
 function draw(){if(busy)return;const n=choose();if(!n){reset();toast('Nichts passt. Lockere die Filter unten rechts.');return}
@@ -172,28 +175,29 @@ const chips=(name,opts,on)=>`<div class="chips" id="${name}">${opts.map(([v,l])=
 function wire(name,multi,cb){const b=[...$(name).children];b.forEach(el=>el.onclick=()=>{if(multi)el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true');else b.forEach(o=>o.setAttribute('aria-pressed',o===el));cb&&cb()})}
 const val=name=>[...$(name).children].filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>e.dataset.v);
 const same=a=>a.map(v=>[v,v]);
-const seasons=[['F','Frühling'],['S','Sommer'],['H','Herbst'],['W','Winter']],weather=[['egal','Egal'],['schön','Schön'],['schlecht','Schlecht']];
-function form(d,back){const v=d||{t:'',o:'Zuhause',c:'',h:2,s:Y,w:'egal',p:'',n:''};
+const levels=[['1','Tief'],['2','Mittel'],['3','Hoch']],seasons=[['F','Frühling'],['S','Sommer'],['H','Herbst'],['W','Winter']],weather=[['egal','Egal'],['schön','Schön'],['schlecht','Schlecht']];
+function form(d,back){const v=d||{t:'',o:'Zuhause',c:1,h:2,s:Y,w:'egal',p:'',n:''};
 show(d?'Idee ändern':'Neue Idee',`<form id="fm" novalidate><label for="ft">Titel</label><input id="ft" value="${esc(v.t)}" placeholder="z. B. Töpfern">
 <label for="fp">Ort</label><input id="fp" value="${esc(v.p)}" placeholder="optional">
 <span class="lab">Wo</span>${chips('fo',same(['Zuhause','Drinnen','Draussen']),[v.o])}
-<div class="two"><div><label for="fc">Kosten (CHF)</label><input id="fc" type="number" inputmode="numeric" min="0" value="${v.c}" placeholder="0"></div><div><label for="fh">Dauer (Std.)</label><input id="fh" type="number" inputmode="decimal" min="0.5" step="0.5" value="${v.h}"></div></div>
+<span class="lab">Kosten</span>${chips('fc',levels,[String(v.c)])}
+<label for="fh">Dauer (Std.)</label><input id="fh" type="number" inputmode="decimal" min="0.5" step="0.5" value="${v.h}">
 <span class="lab">Saison</span>${chips('fs',seasons,[...v.s])}
 <span class="lab">Wetter</span>${chips('fw',weather,[v.w])}
 <label for="fn">Notiz</label><textarea id="fn" rows="2">${esc(v.n)}</textarea>
 <p id="err" style="margin:10px 0 0"></p>
 <div class="row" style="margin-top:12px">${d?'<button type="button" class="btn" id="del">Löschen</button>':''}<button class="btn primary">Speichern</button></div></form>`,back);
-wire('fo');wire('fs',true);wire('fw');
+wire('fo');wire('fc');wire('fs',true);wire('fw');
 $('fm').onsubmit=e=>{e.preventDefault();const tt=$('ft').value.trim(),s=val('fs').join('');if(!tt||!s){$('err').textContent='Bitte Titel und mindestens eine Saison angeben.';return}
-const n={id:d?d.id:'u'+Date.now(),t:tt,p:$('fp').value.trim(),o:val('fo')[0],c:Math.max(0,+$('fc').value||0),h:+$('fh').value||2,s,w:val('fw')[0],n:$('fn').value.trim()};
+const n={id:d?d.id:'u'+Date.now(),t:tt,p:$('fp').value.trim(),o:val('fo')[0],c:+val('fc')[0],h:+$('fh').value||2,s,w:val('fw')[0],n:$('fn').value.trim()};
 if(d)S.ideas[S.ideas.indexOf(d)]=n;else S.ideas.push(n);save();library();toast('Gespeichert')};
 if(d){let sure=false;$('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Wirklich löschen?';return}S.ideas.splice(S.ideas.indexOf(d),1);save();library()}}}
-function filters(){const f=S.f;show('Filter',`<label for="b">Budget bis (CHF)</label><input id="b" type="number" inputmode="numeric" min="0" value="${f.b}" placeholder="egal">
+function filters(){const f=S.f;show('Filter',`<span class="lab">Budget höchstens</span>${chips('b',[['','Egal'],...levels],[String(f.b)])}
 <label for="h">Zeit bis (Std.)</label><input id="h" type="number" inputmode="decimal" min="0" value="${f.h}" placeholder="egal">
 <span class="lab">Wo</span>${chips('o',same(['Alle','Zuhause','Drinnen','Draussen']),[f.o])}
 <span class="lab">Wetter</span>${chips('w',[['auto','Automatisch'],...weather],[f.wm])}`,menu);
-const up=()=>{f.b=$('b').value;f.h=$('h').value;f.o=val('o')[0];f.wm=val('w')[0];save()};
-wire('o',false,up);wire('w',false,up);$('b').oninput=up;$('h').oninput=up}
+const up=()=>{f.b=val('b')[0];f.h=$('h').value;f.o=val('o')[0];f.wm=val('w')[0];save()};
+wire('o',false,up);wire('w',false,up);wire('b',false,up);$('h').oninput=up}
 $('book').onclick=()=>{reset();journalList(true)};
 $('gear').onclick=()=>{if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();menu()};
 </script>
