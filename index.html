@@ -79,7 +79,7 @@ h1,.meta,.btn,.x{transition:color 1.2s,background-color 1.2s,border-color 1.2s}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <canvas id="bg"></canvas><canvas id="grain"></canvas>
-<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta">St. Gallen<br><span id="season"></span><br><span id="wx"></span></div></header>
+<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta">St. Gallen<br><span id="season"></span><span id="wx" hidden></span></div></header>
 <button class="circle" id="circle" aria-label="Date auslosen"><canvas class="fill" id="fill"></canvas></button>
 <div id="veil"></div>
 <p id="toast"></p>
@@ -145,10 +145,10 @@ let frame=0;
 function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);requestAnimationFrame(loop)}
 size();paint();requestAnimationFrame(loop);addEventListener('resize',()=>{size();paint()});
 
-/* Wetter St. Gallen fuer den naechsten Dienstag */
+/* Wetter St. Gallen fuer heute */
 if(!S.f.wm)S.f.wm='auto';
 let live=null;
-async function weatherLoad(){try{const d=new Date();d.setDate(d.getDate()+(9-d.getDay())%7);
+async function weatherLoad(){try{const d=new Date();
 const day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
 const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=47.4245&longitude=9.3767&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Europe%2FZurich&forecast_days=8');
 const q=(await r.json()).daily,i=q.time.indexOf(day);if(i<0)throw 0;
