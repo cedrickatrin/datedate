@@ -26,6 +26,52 @@ button{cursor:pointer;background:none;border:0}
 #gate form{width:min(86vw,360px);padding:28px;border-radius:32px}
 #gate p{margin:4px 0 18px;font-size:15px}#gate #le{min-height:22px;margin:8px 0}
 #gate .btn{width:100%}
+body,#bg,#grain,header,#veil{touch-action:none}
+.circle{transition:margin 0s,scale .75s cubic-bezier(.6,0,.3,1),opacity .75s cubic-bezier(.6,0,.9,.6),border-color .3s!important}
+#burger{position:absolute;left:-12%;top:-12%;width:124%;height:124%;overflow:visible;pointer-events:none}
+#burger path{fill:rgba(255,255,255,.14);stroke:rgba(255,255,255,.9);stroke-width:2.3;stroke-linejoin:round}
+#burger ellipse{fill:rgba(255,255,255,.85)}
+body.food.food{--accent:#38401f;--ink:#232813}
+body.food #circle{border-color:transparent!important;background:none;box-shadow:none!important}
+body.food #circle::before,body.food #circle::after{display:none}
+body.food #fill{display:none}
+body.food #town,body.food #town+br,body.food #season,body.food #chili{display:none!important}
+body.food #hold{pointer-events:none}
+#znacht{display:none}body.food #znacht{display:inline}
+#dots{position:fixed;z-index:1;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 76px);display:flex;justify-content:center;gap:8px;pointer-events:none}
+#dots i{width:6px;height:6px;border-radius:50%;background:#f6f2f0;box-shadow:0 0 6px rgba(46,24,18,.45);opacity:.45;transition:opacity .4s}
+#dots .dl{display:none}body.adult #dots .dl{display:block}#dots .dd,body.food #dots .df,body.love #dots .dl{opacity:1}body.food #dots .dd,body.love #dots .dd{opacity:.45}
+#toast{bottom:calc(env(safe-area-inset-bottom) + 100px)!important}
+#fresult{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+dl{margin:4px 0 18px}dl div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(46,18,22,.14);font-size:15px}dt{opacity:.6}
+.btn.link,.btn.wide{display:block;width:100%;margin-bottom:10px;color:inherit;text-decoration:none}.btn.primary.wide{color:#f6f2f0}
+.sheet h2,.sheet p,.sheet .item{overflow-wrap:anywhere}.sheet:not(.open){pointer-events:none}
+.del{display:block;margin:6px auto 0;padding:10px;font-size:14px;opacity:.7}
+#rings{position:absolute;left:-12%;top:-12%;width:124%;height:124%;overflow:visible;pointer-events:none}
+#rings path{fill:rgba(255,190,190,.09);stroke:rgba(255,238,234,.9);stroke-width:2}
+body.love.love{--accent:#5a0a16;--ink:#2e1216}
+body.love header{color:#f4e7e5}
+body.love #circle{border-color:transparent!important;background:none;box-shadow:none!important}
+body.love #circle::before,body.love #circle::after,body.love #fill{display:none}
+body.love #town,body.love #town+br,body.love #season,body.love #book{display:none!important}
+body.love #hold{pointer-events:none}
+body.love #veil{background:rgba(70,0,16,.28)}
+#wir{display:none}body.love #wir{display:inline}
+img.mini,img.sym{background:radial-gradient(circle at 34% 28%,#8c1830,#3a0410 72%);border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,238,234,.55);object-fit:contain;transition:opacity .3s}
+img.mini:not([data-done]),img.sym:not([data-done]){opacity:0}
+img.mini{width:46px!important;height:46px!important;flex:none}
+img.sym{display:block;width:min(56vw,220px)!important;height:min(56vw,220px)!important;margin:4px auto 6px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
+#lrev{min-height:24px;text-align:center;margin-bottom:10px}#lresult .big{font-size:24px;text-align:center;margin:14px 0 28px}
+#lresult{bottom:calc(env(safe-area-inset-bottom) + 84px)}
+#level{position:fixed;z-index:2;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 108px);text-align:center;color:#f4e7e5;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s}
+body.love #level{opacity:1;visibility:visible}body.love #veil.on~#level{opacity:0;visibility:hidden}
+#level span{display:block;font-size:13px;letter-spacing:.06em;margin-bottom:10px}#level div{display:flex;justify-content:center;gap:14px}
+#level button{width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,238,234,.55)!important;color:#f4e7e5;font-size:16px;transition:background-color .25s,color .25s}
+#level button[aria-pressed=true]{background:#f4e7e5;color:#5a0a16}
+.lv{width:34px;height:34px;border-radius:50%;border:1px solid var(--accent)!important;font-size:14px}
+body.love #toast{bottom:calc(env(safe-area-inset-bottom) + 200px)!important}
+body.love #circle{transition-duration:0s,.4s,.4s,.2s!important}body.love #veil,body.love #veil.on{transition-duration:.35s,0s,.4s!important}
+body.love .sheet{transition-duration:.4s,.4s,.4s}
 </style>
 </head>
 <body>
@@ -81,7 +127,8 @@ h1,.meta,.btn,.x{transition:color 1.2s,background-color 1.2s,border-color 1.2s}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <canvas id="bg"></canvas><canvas id="grain"></canvas>
-<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta"><span id="town">St. Gallen</span><br><span id="season"></span><span id="wx" hidden></span></div></header>
+<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta"><span id="town">St. Gallen</span><br><span id="season"></span><span id="wx" hidden></span><span id="znacht">Nachtessen</span><span id="wir">Nur wir zwei</span></div></header>
+<div id="dots" aria-hidden="true"><i class="dl"></i><i class="dd"></i><i class="df"></i></div>
 <button class="circle" id="circle" aria-label="Date auslosen"><canvas class="fill" id="fill"></canvas></button>
 <div id="veil"></div>
 <p id="toast"></p>
@@ -145,16 +192,17 @@ const g=$('grain');g.width=g.clientWidth||innerWidth;g.height=g.clientHeight||in
 const B=[[.95,.62,.85,'184,66,30',.16,.14,.23,1],[.55,.48,.62,'236,140,64',.24,.18,.31,2],[.5,1.02,.75,'52,14,22',.30,.12,.19,4],[1,.95,.55,'112,22,40',.18,.22,.27,3],[0,1,.45,'132,126,125',.20,.14,.21,5],[.05,.02,.78,'244,242,241',.20,.14,.17,0]];
 const CALM=['150,122,104','212,186,158','72,58,50','118,100,88','148,144,138','245,242,236','214,203,190'],
 RED=['196,38,28','244,120,32','72,6,18','146,12,36','176,82,66','247,230,218','224,112,66'];
-const A=CALM.map(c=>c.split(',').map(Number)),Z=RED.map(c=>c.split(',').map(Number));let m=0,mt=0;
-const tone=i=>A[i].map((v,k)=>Math.round(v+(Z[i][k]-v)*m)).join(',');
-function paint(x=cv.getContext('2d')){m+=(mt-m)*.022;const fx=a=>Math.sin(a)+.35*Math.sin(a*.53+1.7);x.fillStyle=`rgb(${tone(6)})`;x.fillRect(0,0,W,H);const R=Math.max(W,H);
+const A=CALM.map(c=>c.split(',').map(Number)),Z=RED.map(c=>c.split(',').map(Number));let m=0,mt=0,fm=0,ft=0,lm=0;
+const GR=['128,140,88','196,202,158','40,50,30','86,100,62','150,150,128','244,243,232','198,200,166'].map(c=>c.split(',').map(Number));
+const tone=i=>A[i].map((v,k)=>{const c=(v+(Z[i][k]-v)*m)*(1-fm)+GR[i][k]*fm;return Math.round(lm?c+(LOVE[i][k]-c)*lm:c)}).join(',');
+function paint(x=cv.getContext('2d')){m+=(mt-m)*.022;fm+=(ft-fm)*.045;const fx=a=>Math.sin(a)+.35*Math.sin(a*.53+1.7);x.fillStyle=`rgb(${tone(6)})`;x.fillRect(0,0,W,H);const R=Math.max(W,H);
 for(const[n,[a,b,r,,dx,dy,s,p]]of B.entries()){const c=tone(n);const px=(a+dx*1.5*fx(t*s+p)+tX*(.03+p*.008))*W,py=(b+dy*1.5*fx(t*s*.8+p*2)+tY*(.015+p*.004))*H,rr=r*R*(1+.12*Math.sin(t*s*1.3+p))*(n===5?1-.22*m:n<4?1+.14*m:1-.1*m);const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.75)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}}
 /* Randfarbe des Browsers laufend dem Verlauf angleichen */
 const meta=document.querySelector('meta[name=theme-color]');
 function edge(){const d=x.getImageData(0,0,W,1).data;let a=0,b=0,c=0;for(let i=0;i<d.length;i+=4){a+=d[i];b+=d[i+1];c+=d[i+2]}
 const col=`rgb(${Math.round(a/W)},${Math.round(b/W)},${Math.round(c/W)})`;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=col;meta.content=col}
 let frame=0;
-function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);requestAnimationFrame(loop)}
+function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);foodFrame(dt);loveFrame(dt);requestAnimationFrame(loop)}
 size();paint();requestAnimationFrame(loop);addEventListener('resize',()=>{size();paint()});
 
 /* Standort: aktuelle Ortschaft, sonst St. Gallen (Zuhause) */
@@ -191,12 +239,12 @@ function choose(){let p=pool();if(!p.length)return null;if(p.length>1&&pick)p=p.
 const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
 const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
 let r=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((d,i)=>(r-=w[i])<0)||p[0]}
-function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');$('veil').classList.remove('on');queueSync()}
+function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');const fr=$('fresult');if(fr)fr.classList.remove('open');const lr=$('lresult');if(lr)lr.classList.remove('open');$('veil').classList.remove('on');queueSync()}
 function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.length?'Hier passt nichts. Filter oder Ortschaft prüfen.':'Noch keine Ideen. Ergänze welche.');return}
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
 timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[wo(n),n.p,dur(n),n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},450)},again?950:850)}
-$('circle').onclick=()=>{if(swiped){swiped=false;return}draw()};
+$('circle').onclick=()=>{if(swiped){swiped=false;return}love?drawLove():food?drawFood():draw()};
 $('again').onclick=()=>{$('result').classList.remove('open');setTimeout(draw,150)};
 /* Chili-Modus: gilt nur, bis die App geschlossen wird */
 let mode=false;
@@ -257,8 +305,8 @@ day.addEventListener('pointerdown',()=>{held=true;holdT=0;holdAt=performance.now
 ['pointerup','pointercancel','pointerleave'].forEach(n=>day.addEventListener(n,release));
 day.addEventListener('contextmenu',e=>e.preventDefault());
 let lastSecret=-1;
-function extra(e){let i;do{i=Math.floor(Math.random()*S.secret.length)}while(S.secret.length>1&&i===lastSecret);lastSecret=i;const it=S.secret[i];
-show('Und danach …',(it.img?`<img class="sym" id="sym" src="${it.img}" alt="Symbol" draggable="false"><p id="rev" style="min-height:24px;text-align:center"></p>`:`<p style="font-size:22px;margin:8px 0 24px">${esc(it.t)}</p>`)+`<div class="row">${S.secret.length>1?'<button class="btn" id="other">Anderes</button>':''}<button class="btn primary" id="go">Weiter</button></div>`,()=>journal(e));
+function extra(e){const ok=allowed();if(!ok.length)return journal(e);let i;do{i=ok[Math.floor(Math.random()*ok.length)]}while(ok.length>1&&i===lastSecret);lastSecret=i;const it=S.secret[i];
+show('Und danach …',(it.img?`<img class="sym" id="sym" src="${it.img}" alt="Symbol" draggable="false"><p id="rev" style="min-height:24px;text-align:center"></p>`:`<p style="font-size:22px;margin:8px 0 24px">${esc(it.t)}</p>`)+`<div class="row">${ok.length>1?'<button class="btn" id="other">Anderes</button>':''}<button class="btn primary" id="go">Weiter</button></div>`,()=>journal(e));
 if($('other'))$('other').onclick=()=>extra(e);$('go').onclick=()=>journal(e);
 const im=$('sym');if(im){let h;const off=()=>{clearTimeout(h);$('rev')&&($('rev').textContent='')};
 im.onpointerdown=()=>h=setTimeout(()=>$('rev').textContent=it.t||'Ohne Text',600);['pointerup','pointercancel','pointerleave'].forEach(n=>im.addEventListener(n,off));im.oncontextmenu=ev=>ev.preventDefault()}}
@@ -269,13 +317,14 @@ edge.sort((a,b)=>a-b);const bg=edge[edge.length>>1];
 if(edge.length>(w+h)*3&&bg>140)for(let i=0;i<d.length;i+=4)d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(bg-28-lum(i))/(bg*.3))));
 let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
 if(x1<=x0||y1<=y0)return c;g.putImageData(img,0,0);const o=document.createElement('canvas'),m=6;o.width=x1-x0+1+2*m;o.height=y1-y0+1+2*m;o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,m,m,x1-x0+1,y1-y0+1);return o}
-function pngSmall(file,done){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);done(cutout(c).toDataURL('image/png'))};im.onerror=()=>toast('Bild konnte nicht gelesen werden');im.src=u}
+function pngSmall(file,done){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);done(cutout(floodCut(c)).toDataURL('image/png'))};im.onerror=()=>toast('Bild konnte nicht gelesen werden');im.src=u}
 const store=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));queueSync();return true}catch(e){toast('Speicher voll');return false}};
 function secretList(){let img='';show('Geheime Liste',`<form id="sf" style="margin-bottom:8px"><input id="si" placeholder="Neue Aktivität" autocomplete="off">
 <label class="pick" id="pl"><span>Symbol oder Foto wählen</span><input type="file" accept="image/*" id="sp" hidden></label>
-<button class="btn primary" style="width:100%">Hinzufügen</button></form>`+S.secret.map((x,i)=>`<div class="item"><span style="display:flex;align-items:center;gap:12px">${x.img?`<img class="mini" src="${x.img}" alt="">`:''}${esc(x.t||'Nur Symbol')}</span><button type="button" class="x" data-i="${i}" aria-label="Löschen">×</button></div>`).join(''));
+<span class="lab">experimentierfreudig</span>${chips('sl',same(['1','2','3']),[String(S.f.lvl)])}<button class="btn primary" style="width:100%;margin-top:14px">Hinzufügen</button></form>`+S.secret.map((x,i)=>`<div class="item"><span style="display:flex;align-items:center;gap:12px">${x.img?`<img class="mini" src="${x.img}" alt="">`:''}${esc(x.t||'Nur Symbol')}</span><span style="display:flex;align-items:center;gap:4px"><button type="button" class="lv" data-v="${i}" aria-label="Stufe ändern">${x.l||1}</button><button type="button" class="x" data-i="${i}" aria-label="Löschen">×</button></span></div>`).join(''));
+wire('sl');P.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{const x=S.secret[+b.dataset.v];x.l=(x.l||1)%3+1;b.textContent=x.l;save()});
 $('sp').onchange=ev=>{const f=ev.target.files[0];if(f)pngSmall(f,u=>{img=u;$('pl').innerHTML=`<img class="mini" src="${u}" alt=""><span>Symbol gewählt</span>`})};
-$('sf').onsubmit=ev=>{ev.preventDefault();const t=$('si').value.trim();if(!t&&!img)return;S.secret.push({t,img});if(store())secretList();else S.secret.pop()};
+$('sf').onsubmit=ev=>{ev.preventDefault();const t=$('si').value.trim();if(!t&&!img)return;S.secret.push({t,img,l:+val('sl')[0]});if(store())secretList();else S.secret.pop()};
 P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Löschen?';b.style.cssText='width:auto;font-size:14px;padding:0 6px';return}S.secret.splice(+b.dataset.i,1);save();secretList()})}
 
 $('yes').onclick=()=>{const e={id:pick.id,t:pick.t,c:pick.c,day:new Date().toLocaleDateString('sv-SE'),stars:0};S.done.push(e);save();$('result').classList.remove('open');
@@ -337,6 +386,155 @@ const up=()=>{f.b=val('b')[0];f.nf=val('n').length>0;f.o=val('o')[0];f.wm=val('w
 wire('o',false,up);wire('w',false,up);wire('b',false,up);wire('n',true,up)}
 $('book').onclick=()=>{reset();journalList(true)};
 $('gear').onclick=()=>{if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();menu()};
+/* ---------- Nachtessen: zweite Seite (nach links wischen) ---------- */
+S.recipes=S.recipes||[];
+S.f.food=S.f.food||{z:'',s:'',h:''};
+const FZ=['bis 20 Min.','20–45 Min.','über 45 Min.'],FS=['Einfach','Mittel','Anspruchsvoll'],FH=['Leicht','Ausgewogen','Deftig'];
+let food=false,fp=0,ftime=0,fpick=null;
+/* Burger: vier Scheiben des Kreises, die sich zu Broetchen, Salat, Fleisch und Broetchen oeffnen */
+const circ=y=>Math.sqrt(Math.max(0,1e4-y*y)),soft4=(k,w)=>w*Math.pow(Math.max(0,1-k*k*k*k),.3);
+const LAYERS=[
+ {from:[-100,-28],to:[-82,-18],w:y=>{const k=(-18-y)/64;return 100*Math.sqrt(Math.max(0,1-k*k))-(y>-28?9*((y+28)/10)**2:0)}},
+ {from:[-28,4],to:[-8,6],w:y=>soft4((y+1)/7,104),wave:5},
+ {from:[4,40],to:[18,44],w:y=>{const k=(y-31)/13;return 82+15*Math.sqrt(Math.max(0,1-k*k))}},
+ {from:[40,100],to:[56,84],w:y=>soft4((y-70)/14,96)}];
+const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+svg.id='burger';svg.setAttribute('viewBox','-124 -124 248 248');svg.setAttribute('aria-hidden','true');
+svg.innerHTML=LAYERS.map(()=>'<path/>').join('')+'<g><ellipse cx="-38" cy="-52" rx="5" ry="2.6" transform="rotate(-22 -38 -52)"/><ellipse cx="4" cy="-65" rx="5" ry="2.6"/><ellipse cx="42" cy="-49" rx="5" ry="2.6" transform="rotate(24 42 -49)"/></g>';
+$('circle').appendChild(svg);
+function layer(L,p,i){const N=28,mix=(a,b)=>a+(b-a)*p,pts=[];
+ const side=([a,b],w,u)=>{const y=a+(b-a)*(1-Math.cos(Math.PI*u))/2;return[w(y),y]};
+ const edge=([a,b],w,y,u)=>[w(y)*u,y];
+ const add=(s,e)=>{let X=mix(s[0],e[0]),Y=mix(s[1],e[1]);if(L.wave)Y+=p*L.wave*Math.sin(X/10+ftime*1.1);
+  X*=1+p*.012*Math.sin(ftime*1.3+i);Y+=p*1.6*Math.sin(ftime*1.05+i*1.7);pts.push(X.toFixed(1)+' '+Y.toFixed(1))};
+ for(let n=0;n<N;n++){const u=n/N*2-1;add(edge(L.from,circ,L.from[0],u),edge(L.to,L.w,L.to[0],u))}
+ for(let n=0;n<N;n++)add(side(L.from,circ,n/N),side(L.to,L.w,n/N));
+ for(let n=0;n<N;n++){const u=1-n/N*2;add(edge(L.from,circ,L.from[1],u),edge(L.to,L.w,L.to[1],u))}
+ for(let n=0;n<N;n++){const a=side(L.from,circ,1-n/N),b=side(L.to,L.w,1-n/N);add([-a[0],a[1]],[-b[0],b[1]])}
+ return'M'+pts.join('L')+'Z'}
+function foodFrame(dt){const goal=food?1:0;if(fp!==goal)fp=food?Math.min(1,fp+dt/1.05):Math.max(0,fp-dt/.8);
+ ftime+=dt;svg.style.opacity=Math.min(1,fp*6);svg.style.display=fp?'':'none';if(!fp)return;
+ const paths=svg.querySelectorAll('path');
+ LAYERS.forEach((L,i)=>{const q=Math.max(0,Math.min(1,(fp-.08-i*.05)/.77));paths[i].setAttribute('d',layer(L,q*q*(3-2*q),i))});
+ svg.querySelector('g').style.opacity=Math.max(0,(fp-.75)*4)}
+function setFood(on){if(food===on)return;food=on;ft=on?1:0;$('toast').textContent='';
+ document.body.classList.toggle('food',on);vx+=on?750:-750;
+ $('circle').setAttribute('aria-label',on?'Essen auslosen':'Date auslosen')}
+let sw=null;
+const free_=()=>!busy&&!burst&&!held&&!document.querySelector('.sheet.open')&&!$('veil').classList.contains('on')&&!$('gate');
+addEventListener('pointerdown',e=>{sw=e.isPrimary&&!e.target.closest('input,textarea,.sheet,#gate,#gear,#book,#chili,#hold,#level')&&free_()?{x:e.clientX,y:e.clientY,id:e.pointerId}:null});
+addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+ if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&free_()){if(dx<0){if(love)setLove(false);else setFood(true)}else if(food)setFood(false);else if(mode)setLove(true)}});
+
+$('veil').onclick=()=>{if(!busy&&($('result').classList.contains('open')||card.classList.contains('open')))reset()};
+const byStars=v=>!v?1:v>=5?3:v>=4?2:v>=3?1:v>=2?.5:.25;
+const starRow=n=>`<div class="stars" id="fst">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} von 5 Sternen" aria-pressed="${i<=n}">${star}</button>`).join('')}</div>`;
+function wireStars(set){const b=[...$('fst').children];b.forEach((el,i)=>el.onclick=()=>{set(i+1);b.forEach((o,k)=>o.setAttribute('aria-pressed',k<=i))})}
+function rate(r){let n=r.stars||0;show('Wie war’s?',`<p>${esc(r.t)}</p>${linkButton(r.u)}${starRow(n)}<div class="row"><button class="btn" id="flater">Später</button><button class="btn primary" id="fsave">Speichern</button></div>`,()=>{P.classList.remove('open');reset()});
+ wireStars(v=>n=v);const leave=()=>{P.classList.remove('open');reset()};
+ $('flater').onclick=leave;$('fsave').onclick=()=>{const x=S.recipes.find(x=>x.id===r.id);if(x){x.stars=n;save()}toast('Bewertung gespeichert');leave()}}
+function fpool(){const f=S.f.food;return S.recipes.filter(r=>(f.z===''||r.z<=+f.z)&&(f.s===''||r.s<=+f.s)&&(f.h===''||r.h<=+f.h))}
+function fchoose(){let p=fpool();if(!p.length)return null;if(p.length>1&&fpick)p=p.filter(r=>r.id!==fpick.id);
+ const week=new Date(Date.now()-7*864e5).toLocaleDateString('sv-SE');
+ const w=p.map(r=>(r.last&&r.last>week?.2:1)*byStars(r.stars));let n=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((r,i)=>(n-=w[i])<0)||p[0]}
+const linkOf=u=>/^https?:\/\//i.test(u||'')?u:'';
+const linkButton=u=>linkOf(u)?`<a class="btn link" href="${esc(linkOf(u))}" target="_blank" rel="noopener noreferrer">Rezept öffnen ↗</a>`:'';
+const card=document.createElement('section');card.className='sheet glass';card.id='fresult';card.setAttribute('aria-live','polite');
+document.body.insertBefore(card,$('panel'));
+function drawFood(){if(busy)return;const n=fchoose();
+ if(!n){reset();toast(S.recipes.length?'Kein Rezept passt. Filter prüfen.':'Noch keine Rezepte. Ergänze welche.');return}
+ const again=$('veil').classList.contains('on');busy=true;card.classList.remove('open');$('toast').textContent='';
+ $('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
+ timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
+ timer=setTimeout(()=>{fpick=n;
+  card.innerHTML=`<h2>${esc(n.t)}</h2><dl><div><dt>Zeitbedarf</dt><dd>${FZ[n.z]}</dd></div><div><dt>Schwierigkeit</dt><dd>${FS[n.s]}</dd></div><div><dt>Healthy</dt><dd>${FH[n.h]}</dd></div></dl>${n.n?`<p>${esc(n.n)}</p>`:''}${linkButton(n.u)}<div class="row"><button class="btn" id="fagain">Nochmal</button><button class="btn primary" id="fyes">Das kochen wir</button></div>`;
+  $('fagain').onclick=()=>{card.classList.remove('open');setTimeout(drawFood,150)};
+  $('fyes').onclick=()=>{const r=S.recipes.find(r=>r.id===n.id);if(r){r.last=new Date().toLocaleDateString('sv-SE');save();reset();rate(r)}else reset()};
+  card.classList.add('open');target=1;busy=false},450)},again?950:850)}
+
+function recipeForm(r,back){const v=r||{t:'',z:1,s:0,h:1,u:'',n:''},lv=a=>a.map((l,i)=>[String(i),l]);
+ show(r?'Rezept ändern':'Neues Rezept',`<form id="rf" novalidate><label for="rt_">Gericht</label><input id="rt_" value="${esc(v.t)}">
+<span class="lab">Zeitbedarf</span>${chips('rz',lv(FZ),[String(v.z)])}<span class="lab">Schwierigkeit</span>${chips('rs',lv(FS),[String(v.s)])}<span class="lab">Healthy</span>${chips('rh',lv(FH),[String(v.h)])}
+<label for="ru">Link zum Rezept</label><input id="ru" inputmode="url" autocapitalize="off" autocorrect="off" value="${esc(v.u)}" placeholder="Link hier einsetzen">
+<span class="lab">Bewertung</span>${starRow(v.stars||0)}<label for="rn">Notiz</label><textarea id="rn" rows="2">${esc(v.n)}</textarea><p id="err" role="alert"></p>${r?linkButton(r.u):''}<button class="btn primary wide">Speichern</button></form>${r?'<button class="del" id="rdel">Rezept löschen</button>':''}`,back);
+ wire('rz');wire('rs');wire('rh');let st=v.stars||0;wireStars(x=>st=x);
+ $('rf').onsubmit=e=>{e.preventDefault();const t=$('rt_').value.trim(),raw=$('ru').value.trim();
+  const found=raw.match(/https?:\/\/\S+/i),u=found?found[0]:raw&&!/\s/.test(raw)&&raw.includes('.')&&!/^[a-z]+:/i.test(raw)?'https://'+raw:'';
+  if(!t){$('err').textContent='Bitte ein Gericht angeben.';return}if(raw&&!u){$('err').textContent='Das sieht nicht nach einem Link aus.';return}
+  const n={id:r?r.id:'r'+uid(),t,z:+val('rz')[0],s:+val('rs')[0],h:+val('rh')[0],u,n:$('rn').value.trim(),stars:st,last:r?r.last||'':''};
+  const i=r?S.recipes.findIndex(x=>x.id===r.id):-1;if(i<0)S.recipes.push(n);else S.recipes[i]=n;save();cookbook(cbBack)};
+ if(r)$('rdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}
+  const i=S.recipes.findIndex(x=>x.id===r.id);if(i>=0)S.recipes.splice(i,1);save();cookbook(cbBack)}}
+let cbBack;
+function cookbook(back){cbBack=back;show('Kochbuch',item('radd','Rezept ergänzen','Neu erfassen')+S.recipes.map((r,i)=>item('r'+i,esc(r.t),esc([FZ[r.z],FS[r.s],FH[r.h],linkOf(r.u)?'mit Link':'',r.stars?'★'.repeat(r.stars):''].filter(Boolean).join(' · ')))).join(''),back);
+ $('radd').onclick=()=>recipeForm(null,()=>cookbook(back));
+ S.recipes.forEach((r,i)=>$('r'+i).onclick=()=>recipeForm(r,()=>cookbook(back)))}
+function foodFilter(){const f=S.f.food,row=(id,label,a)=>`<span class="lab">${label}</span>${chips(id,[['','Egal'],...a.slice(0,2).map((l,i)=>[String(i),l])],[f[id[1]]])}`;
+ show('Filter',row('fz','Zeit höchstens',FZ)+row('fs','Schwierigkeit höchstens',FS)+row('fh','Healthy mindestens',FH)+'<button class="btn wide" id="ffr" style="margin-top:22px">Filter zurücksetzen</button>',foodMenu);
+ const up=()=>{S.f.food={z:val('fz')[0],s:val('fs')[0],h:val('fh')[0]};save()};wire('fz',false,up);wire('fs',false,up);wire('fh',false,up);
+ $('ffr').onclick=()=>{S.f.food={z:'',s:'',h:''};save();foodFilter()}}
+function foodMenu(){show('Nachtessen',item('n1','Rezept ergänzen','Mit Link aus dem Internet')+item('n2','Kochbuch',S.recipes.length+' Rezepte ansehen und ändern')+item('n3','Filter','Zeit, Schwierigkeit, Healthy')+item('n4','Zurück zu den Dates','Oder nach rechts wischen')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState):''));
+ $('n1').onclick=()=>{cbBack=foodMenu;recipeForm(null,foodMenu)};$('n2').onclick=()=>cookbook(foodMenu);$('n3').onclick=foodFilter;
+ $('n4').onclick=()=>{P.classList.remove('open');reset();setFood(false)};if($('m6'))$('m6').onclick=()=>sync()}
+{const gear=$('gear').onclick,book=$('book').onclick;
+$('gear').onclick=e=>{if(!food)return gear(e);if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();foodMenu()};
+$('book').onclick=e=>{if(!food)return book(e);reset();cookbook()};}
+
+/* ---------- Nur wir: dritte Seite (im Chili-Modus nach rechts wischen) ---------- */
+/* Grafiken: freigestellt und in weiss dargestellt; das Original bleibt gespeichert */
+const styleCache=new Map(),SZ=360;
+function floodCut(c){const g=c.getContext('2d'),w=c.width,h=c.height,img=g.getImageData(0,0,w,h),d=img.data;
+ const corners=[0,w-1,(h-1)*w,h*w-1].map(p=>p*4);if(corners.some(i=>d[i+3]<250))return c;
+ const bg=[0,1,2].map(k=>corners.map(i=>d[i+k]).sort((a,b)=>a-b)[1]);if(.299*bg[0]+.587*bg[1]+.114*bg[2]>140)return c; /* heller Grund: macht cutout */
+ const seen=new Uint8Array(w*h),stack=[];for(let x=0;x<w;x++)stack.push(x,(h-1)*w+x);for(let y=0;y<h;y++)stack.push(y*w,y*w+w-1);
+ while(stack.length){const p=stack.pop();if(seen[p])continue;seen[p]=1;const i=p*4;if(Math.hypot(d[i]-bg[0],d[i+1]-bg[1],d[i+2]-bg[2])>52)continue;d[i+3]=0;
+  const x=p%w;if(x>0)stack.push(p-1);if(x<w-1)stack.push(p+1);if(p>=w)stack.push(p-w);if(p<w*(h-1))stack.push(p+w)}
+ g.putImageData(img,0,0);return c}
+function whiten(im){const c=document.createElement('canvas');c.width=c.height=SZ;const g=c.getContext('2d'),k=SZ*.74/Math.max(im.width,im.height),w=im.width*k,h=im.height*k;
+ g.imageSmoothingQuality='high';g.drawImage(im,(SZ-w)/2,(SZ-h)/2,w,h);g.globalCompositeOperation='source-in';g.fillStyle='#fff4f0';g.fillRect(0,0,SZ,SZ);return c.toDataURL('image/png')}
+function styled(src){if(!styleCache.has(src))styleCache.set(src,new Promise(done=>{const im=new Image();im.onerror=()=>done(src);im.onload=()=>{try{done(whiten(im))}catch(e){done(src)}};im.src=src}));return styleCache.get(src)}
+new MutationObserver(()=>document.querySelectorAll('img.mini:not([data-done]),img.sym:not([data-done])').forEach(im=>{if(im.dataset.busy)return;im.dataset.busy=1;
+ styled(im.getAttribute('src')).then(u=>{im.src=u;im.dataset.done=1})})).observe(document.body,{childList:true,subtree:true});
+
+const LOVE=['150,12,32','104,6,28','24,0,6','66,2,18','92,16,34','178,34,48','82,3,20'].map(c=>c.split(',').map(Number));
+let love=false,lp=0,lpick=-1;
+const rings=document.createElementNS('http://www.w3.org/2000/svg','svg');
+rings.id='rings';rings.setAttribute('viewBox','-124 -124 248 248');rings.setAttribute('aria-hidden','true');rings.innerHTML='<path/><path/>';
+$('circle').appendChild(rings);
+function loveFrame(dt){lm+=((love?1:0)-lm)*.1;const goal=love?1:0;if(lp!==goal)lp=love?Math.min(1,lp+dt/.65):Math.max(0,lp-dt/.5);
+ rings.style.display=lp?'':'none';if(!lp)return;rings.style.opacity=Math.min(1,lp*6);
+ const q=lp*lp*(3-2*lp),breathe=Math.sin(ftime*.8),sep=q*(38+5*breathe),R=100-q*30;
+ rings.querySelectorAll('path').forEach((el,n)=>{const side=n?1:-1,pts=[];for(let i=0;i<80;i++){const a=i/80*Math.PI*2,
+  r=R*(1+q*(.035*Math.sin(2*a+ftime*.9*side+n*2)+.022*Math.sin(3*a-ftime*.7+n)));
+  pts.push((side*sep+Math.cos(a)*r).toFixed(1)+' '+(side*q*7*breathe+Math.sin(a)*r).toFixed(1))}el.setAttribute('d','M'+pts.join('L')+'Z')})}
+function setLove(on){if(love===on)return;love=on;$('toast').textContent='';document.body.classList.toggle('love',on);vx+=on?-750:750;
+ $('circle').setAttribute('aria-label',on?'Überraschung auslosen':'Date auslosen')}
+const lcard=document.createElement('section');lcard.className='sheet glass';lcard.id='lresult';lcard.setAttribute('aria-live','polite');
+document.body.insertBefore(lcard,$('panel'));
+function drawLove(){if(busy)return;const ok=allowed(),L=ok.length;
+ if(!L){reset();toast(S.secret.length?'Auf dieser Stufe ist noch nichts.':'Noch nichts in der Liste. Ergänze über die Chilischote.');return}
+ let i;do{i=ok[Math.floor(Math.random()*L)]}while(L>1&&i===lpick);
+ const again=$('veil').classList.contains('on');busy=true;lcard.classList.remove('open');$('toast').textContent='';
+ $('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
+ timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
+ timer=setTimeout(()=>{lpick=i;const it=S.secret[i];if(!it){reset();return}
+  lcard.innerHTML=(it.img?`<img class="sym" id="lsym" src="${it.img}" alt="Symbol" draggable="false"><p id="lrev"></p>`:`<p class="big">${esc(it.t)}</p>`)+'<div class="row"><button class="btn" id="lagain">Nochmal</button><button class="btn primary" id="lyes">Ja, das</button></div>';
+  $('lagain').onclick=()=>{lcard.classList.remove('open');setTimeout(drawLove,80)};$('lyes').onclick=()=>reset();
+  const im=$('lsym');if(im){let h_;const off=()=>{clearTimeout(h_);if($('lrev'))$('lrev').textContent=''};
+   im.onpointerdown=()=>h_=setTimeout(()=>$('lrev').textContent=it.t||'Ohne Text',600);['pointerup','pointercancel','pointerleave'].forEach(n=>im.addEventListener(n,off));im.oncontextmenu=e=>e.preventDefault()}
+  lcard.classList.add('open');target=1;busy=false},220)},again?450:420)}
+{const gear=$('gear').onclick,veil=$('veil').onclick;
+$('gear').onclick=e=>{if(!love)return gear(e);if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();secretList()};
+$('veil').onclick=e=>{if(!busy&&lcard.classList.contains('open'))reset();else veil(e)};}
+
+/* experimentierfreudig: Stufe 1 bis 3, gezeigt wird alles bis zur gewaehlten Stufe */
+S.f.lvl=S.f.lvl||1;
+const allowed=()=>S.secret.map((x,i)=>i).filter(i=>(S.secret[i].l||1)<=S.f.lvl);
+const level=document.createElement('div');level.id='level';level.innerHTML='<span>experimentierfreudig</span><div>'+[1,2,3].map(n=>`<button type="button" data-l="${n}" aria-label="Stufe ${n}">${n}</button>`).join('')+'</div>';
+document.body.appendChild(level);
+const showLevel=()=>level.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===S.f.lvl));
+level.querySelectorAll('button').forEach(b=>b.onclick=()=>{S.f.lvl=+b.dataset.l;$('toast').textContent='';showLevel();save()});showLevel();
+
 /* ---------- Login und gemeinsame Speicherung (Supabase) ---------- */
 const SB='https://hgkjebbxgnjuhhruhiwl.supabase.co',KEY='sb_publishable_lxjitKEdliapNsrmA-L_sg_uFNyzXnp',MAIL='paar@example.com';
 const CLOUD=location.hostname.endsWith('github.io');
@@ -345,7 +543,7 @@ let syncing=false,again_=false,syncTimer,syncState='Noch nicht abgeglichen';
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v);
 const hash=o=>{const s=stable(o);let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return a+'.'+b+'.'+s.length};
-const KINDS={i:['ideas',d=>d.id],d:['done',d=>d.k],s:['secret',d=>d.k]};
+const KINDS={i:['ideas',d=>d.id],d:['done',d=>d.k],s:['secret',d=>d.k],r:['recipes',d=>d.id]};
 function locals(){S.done.forEach(e=>e.k=e.k||uid());S.secret.forEach(e=>e.k=e.k||uid());const m=new Map();
 for(const[p,[list,id]]of Object.entries(KINDS))S[list].forEach(d=>m.set(p+':'+id(d),d));return m}
 async function token(body,type){const r=await fetch(SB+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -368,7 +566,7 @@ for(const r of remote){const p=r.id[0];if(!KINDS[p])continue;const[list,id]=KIND
 if(h!==S.sh[r.id])continue; /* hier inzwischen geaendert: geht beim naechsten Mal hoch */
 if(r.deleted){if(cur){S[list].splice(S[list].indexOf(cur),1);changed=true}delete S.sh[r.id];continue}
 const nh=hash(r.data);if(nh!==h){if(cur)S[list][S[list].indexOf(cur)]=r.data;else S[list].push(r.data);changed=true}S.sh[r.id]=nh}
-if(changed){const by=f=>(a,b)=>f(a)<f(b)?-1:f(a)>f(b)?1:0;S.ideas.sort(by(d=>String(d.id)));S.done.sort(by(d=>d.day+d.k));S.secret.sort(by(d=>d.k))}}}
+if(changed){const by=f=>(a,b)=>f(a)<f(b)?-1:f(a)>f(b)?1:0;S.ideas.sort(by(d=>String(d.id)));S.done.sort(by(d=>d.day+d.k));S.secret.sort(by(d=>d.k));S.recipes.sort(by(d=>d.id))}}}
 localStorage.setItem('datedate',JSON.stringify(S));
 syncState='Aktuell · '+new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}
 catch(e){syncState=e&&e.status===404?'Tabelle fehlt: SQL in Supabase ausführen':e&&e.status?'Fehler '+e.status:e&&e.name==='QuotaExceededError'?'Speicher voll':'Keine Verbindung'}
