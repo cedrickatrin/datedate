@@ -79,7 +79,7 @@ h1,.meta,.btn,.x{transition:color 1.2s,background-color 1.2s,border-color 1.2s}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <canvas id="bg"></canvas><canvas id="grain"></canvas>
-<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta">St. Gallen<br><span id="season"></span><span id="wx" hidden></span></div></header>
+<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta"><span id="town">St. Gallen</span><br><span id="season"></span><span id="wx" hidden></span></div></header>
 <button class="circle" id="circle" aria-label="Date auslosen"><canvas class="fill" id="fill"></canvas></button>
 <div id="veil"></div>
 <p id="toast"></p>
@@ -106,7 +106,8 @@ S.done.forEach(e=>{if(e.stars===undefined){const v=[e.me,e.her].filter(Boolean);
 const save=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));queueSync()}catch(e){toast('Speichern nicht möglich')}};
 function toast(t){$('toast').textContent=t;clearTimeout(toast.i);toast.i=setTimeout(()=>$('toast').textContent='',4000)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const info=d=>[d.o,d.p,'Kosten '+LV[d.c],d.h+' Std.',d.n].filter(Boolean).join(' · ');
+const dur=d=>d.full?'Ganztags':d.h+' Std.';
+const info=d=>[d.o,d.p,'Kosten '+LV[d.c],dur(d),d.n].filter(Boolean).join(' · ');
 
 /* App war ueber Nacht offen: Datum, Wochentag und Saison neu laden */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open'))location.reload()});
@@ -145,23 +146,36 @@ let frame=0;
 function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);requestAnimationFrame(loop)}
 size();paint();requestAnimationFrame(loop);addEventListener('resize',()=>{size();paint()});
 
-/* Wetter St. Gallen fuer heute */
+/* Standort: aktuelle Ortschaft, sonst St. Gallen (Zuhause) */
+const normOrt=t=>String(t||'').trim().replace(/\s*\(?\b[A-Z]{2}\)?$/,'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\bsankt\b/g,'st').replace(/[^a-z0-9]/g,'');
+const HOME={name:'St. Gallen',keys:[normOrt('St. Gallen')],lat:47.4245,lon:9.3767};
+let here=HOME,wxRun=0;
+const position=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:false,timeout:10000,maximumAge:300000}):no());
+async function locate(){let next=HOME;
+try{const{latitude,longitude}=(await position()).coords,lat=+latitude.toFixed(3),lon=+longitude.toFixed(3);
+const j=await(await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=de`)).json();
+/* nur Ortsteil und Gemeinde, nicht Kanton oder Wahlkreis (Kanton St. Gallen ist nicht die Stadt) */
+const names=[j.city,j.locality,...((j.localityInfo||{}).administrative||[]).filter(a=>a.adminLevel>=8).map(a=>a.name)].filter(Boolean);
+if(names.length)next={name:j.city||j.locality||names[0],keys:names.map(normOrt),lat,lon}}catch(e){}
+here=next;$('town').textContent=here.name;weatherLoad()}
+
+/* Wetter von heute am aktuellen Ort */
 if(!S.f.wm)S.f.wm='auto';
 let live=null;
-async function weatherLoad(){try{const d=new Date();
+async function weatherLoad(){const run=++wxRun;try{const d=new Date();
 const day=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
-const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=47.4245&longitude=9.3767&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Europe%2FZurich&forecast_days=8');
-const q=(await r.json()).daily,i=q.time.indexOf(day);if(i<0)throw 0;
+const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${here.lat}&longitude=${here.lon}&daily=weather_code,temperature_2m_max,precipitation_probability_max&timezone=Europe%2FZurich&forecast_days=8`);
+const q=(await r.json()).daily,i=q.time.indexOf(day);if(i<0)throw 0;if(run!==wxRun)return;
 const c=q.weather_code[i],rain=q.precipitation_probability_max[i];
 live=c<=3&&rain<40?'schön':'schlecht';
 const word=c<=1?'sonnig':c<=3?'bewölkt':c<=48?'Nebel':(c>=71&&c<=77)||c===85||c===86?'Schnee':c>=95?'Gewitter':'Regen';
-$('wx').textContent=`Di: ${word}, ${Math.round(q.temperature_2m_max[i])}°`}catch(e){live=null;$('wx').textContent=''}}
-weatherLoad();document.addEventListener('visibilitychange',()=>{if(!document.hidden)weatherLoad()});
+$('wx').textContent=`Di: ${word}, ${Math.round(q.temperature_2m_max[i])}°`}catch(e){if(run!==wxRun)return;live=null;$('wx').textContent=''}}
+weatherLoad();locate();document.addEventListener('visibilitychange',()=>{if(!document.hidden)locate()});
 function score(id){const v=S.done.filter(e=>e.id===id).map(e=>e.stars).filter(Boolean);if(!v.length)return 1;const a=v.reduce((x,y)=>x+y,0)/v.length;return a>=4.5?3:a>=3.5?2:a>=2.5?1:a>=1.5?.5:.25}
 
 /* Auslosen */
 let pick=null,busy=false,timer;
-function pool(){const f=S.f,wt=f.wm==='auto'?live||'egal':f.wm;return S.ideas.filter(d=>d.s.includes(season[0])&&(f.b===''||d.c<=+f.b)&&(f.o==='Alle'||d.o===f.o)&&(f.h===''||d.h<=+f.h)&&(wt==='egal'||d.w==='egal'||d.w===wt))}
+function pool(){const f=S.f,wt=f.wm==='auto'?live||'egal':f.wm;return S.ideas.filter(d=>(!d.p||here.keys.includes(normOrt(d.p)))&&d.s.includes(season[0])&&(f.b===''||d.c<=+f.b)&&(f.o==='Alle'||d.o===f.o)&&(f.h===''||d.h<=+f.h)&&(wt==='egal'||d.w==='egal'||d.w===wt))}
 function choose(){let p=pool();if(!p.length)return null;if(p.length>1&&pick)p=p.filter(d=>d.id!==pick.id);
 const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
 const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
@@ -170,7 +184,7 @@ function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='
 function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.length?'Nichts passt. Filter lockern.':'Noch keine Ideen. Ergänze welche.');return}
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
-timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[n.o,n.p,n.h+' Std.',n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},900)},again?1450:1300)}
+timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[n.o,n.p,dur(n),n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},900)},again?1450:1300)}
 $('circle').onclick=()=>{askTilt();draw()};
 $('again').onclick=()=>{$('result').classList.remove('open');setTimeout(draw,150)};
 /* Chili-Modus: gilt nur, bis die App geschlossen wird */
@@ -288,18 +302,19 @@ const same=a=>a.map(v=>[v,v]);
 const levels=[['1','Tief'],['2','Mittel'],['3','Hoch']],seasons=[['F','Frühling'],['S','Sommer'],['H','Herbst'],['W','Winter']],weather=[['egal','Egal'],['schön','Schön'],['schlecht','Schlecht']];
 function form(d,back){const v=d||{t:'',o:'Zuhause',c:1,h:2,s:Y,w:'egal',p:'',n:''};
 show(d?'Idee ändern':'Neue Idee',`<form id="fm" novalidate><label for="ft">Titel</label><input id="ft" value="${esc(v.t)}" placeholder="z. B. Töpfern">
-<label for="fp">Ort</label><input id="fp" value="${esc(v.p)}" placeholder="optional">
+<label for="fp">Ortschaft</label><input id="fp" value="${esc(v.p)}" placeholder="leer = überall möglich">
 <span class="lab">Wo</span>${chips('fo',same(['Zuhause','Drinnen','Draussen']),[v.o])}
 <span class="lab">Kosten</span>${chips('fc',levels,[String(v.c)])}
-<label for="fh">Dauer (Std.)</label><input id="fh" type="number" inputmode="decimal" min="0.5" step="0.5" value="${v.h}">
+<span class="lab">Dauer</span>${chips('ff',[['1','Ganztagesaktivität']],v.full?['1']:[])}
+<div id="fhw" ${v.full?'hidden':''}><label for="fh">Stunden</label><input id="fh" type="number" inputmode="decimal" min="0.5" step="0.5" value="${v.h}"></div>
 <span class="lab">Saison</span>${chips('fs',seasons,[...v.s])}
 <span class="lab">Wetter</span>${chips('fw',weather,[v.w])}
 <label for="fn">Notiz</label><textarea id="fn" rows="2">${esc(v.n)}</textarea>
 <p id="err" style="margin:10px 0 0"></p>
 <div class="row" style="margin-top:12px">${d?'<button type="button" class="btn" id="del">Löschen</button>':''}<button class="btn primary">Speichern</button></div></form>`,back);
-wire('fo');wire('fc');wire('fs',true);wire('fw');
+wire('ff',true,()=>$('fhw').hidden=val('ff').length>0);wire('fo');wire('fc');wire('fs',true);wire('fw');
 $('fm').onsubmit=e=>{e.preventDefault();const tt=$('ft').value.trim(),s=val('fs').join('');if(!tt||!s){$('err').textContent='Bitte Titel und mindestens eine Saison angeben.';return}
-const n={id:d?d.id:'u'+Date.now(),t:tt,p:$('fp').value.trim(),o:val('fo')[0],c:+val('fc')[0],h:+$('fh').value||2,s,w:val('fw')[0],n:$('fn').value.trim()};
+const n={id:d?d.id:'u'+Date.now(),t:tt,p:$('fp').value.trim(),o:val('fo')[0],c:+val('fc')[0],h:val('ff').length?8:+$('fh').value||2,full:val('ff').length>0,s,w:val('fw')[0],n:$('fn').value.trim()};
 if(d)S.ideas[S.ideas.indexOf(d)]=n;else S.ideas.push(n);save();library();toast('Gespeichert')};
 if(d){let sure=false;$('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Wirklich löschen?';return}S.ideas.splice(S.ideas.indexOf(d),1);save();library()}}}
 function filters(){const f=S.f;show('Filter',`<span class="lab">Budget höchstens</span>${chips('b',[['','Egal'],...levels],[String(f.b)])}
