@@ -112,7 +112,7 @@ const wo=d=>d.o.split(',').join(' & ');
 const info=d=>[wo(d),d.p,'Kosten '+LV[d.c],dur(d),d.n].filter(Boolean).join(' · ');
 
 /* App war ueber Nacht offen: Datum, Wochentag und Saison neu laden */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open'))location.reload()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open')){try{if(mode)sessionStorage.setItem('dd-mode','1')}catch(e){}location.reload()}});
 
 /* Neigen */
 let gx=0,gy=0,tX=0,tY=0,vx=0,vy=0,base=null,asked=false,seen=false,tiltState='Antippen zum Aktivieren';
@@ -194,7 +194,8 @@ let mode=false;
 S.secret=(S.secret||[]).map(x=>typeof x==='string'?{t:x,img:''}:x);
 const chili=$('chili');
 function setMode(on){mode=on;mt=on?1:0;document.body.classList.toggle('adult',on);chili.style.opacity=on?1:0;chili.style.visibility=on?'visible':'hidden';}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode){endBurst(false);setMode(false);m=0;$('panel').classList.remove('open');$('panel').innerHTML='';reset()}});
+/* der Modus bleibt beim App-Wechsel an; auch ueber das automatische Neuladen an einem neuen Tag */
+try{if(sessionStorage.getItem('dd-mode')){sessionStorage.removeItem('dd-mode');setMode(true);m=1}}catch(e){}
 chili.onclick=()=>{reset();secretList()};
 const day=$('hold');
 /* Blase: derselbe Verlauf wie der Hintergrund, rund gezeichnet, mit Korn */
@@ -224,8 +225,8 @@ blobs(b.red,flow);c.globalAlpha=.82*(1-ease(Math.min(1,b.p/.85)));c.drawImage(so
 c.globalAlpha=1;c.globalCompositeOperation='destination-in';const g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#000');g.addColorStop(Math.max(.55,.97-p*.6),'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W2,H2);
 if(b.p>=1)endBurst(true)}
 function motion(dt){
-if(held){holdT=(performance.now()-holdAt)/1000;if(holdT>=3){held=false;toggle()}}
-h+=((held?Math.min(1,holdT/2.6):0)-h)*Math.min(1,dt*(held?5:2.2));
+if(held){holdT=(performance.now()-holdAt)/1000;if(holdT>=2){held=false;toggle()}}
+h+=((held?Math.min(1,holdT/1.7):0)-h)*Math.min(1,dt*(held?6.5:2.2));
 const el=$('circle'),busyNow=el.classList.contains('go')||el.classList.contains('gone');
 beat+=dt*2.4;flow+=dt*(1+h*1.6);shape+=dt*(busyNow?2.2:.55+h*.9);
 /* weiche Verformung wie eine Blase */
