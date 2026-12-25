@@ -40,6 +40,7 @@ h1 span{display:block;opacity:.4}
 #veil{position:fixed;inset:0;z-index:1;background:rgba(250,246,243,.3);-webkit-backdrop-filter:blur(36px) saturate(1.15);backdrop-filter:blur(36px) saturate(1.15);opacity:0;visibility:hidden;clip-path:circle(min(29vw,129px) at 50% 50%);transition:opacity .8s,visibility .8s,clip-path 0s .8s}
 #veil.on{opacity:1;visibility:visible;clip-path:circle(75% at 50% 50%);transition:opacity .4s,visibility 0s,clip-path .75s cubic-bezier(.6,0,.3,1)}
 .circle::before,.circle::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(255,255,255,.7);opacity:0}
+.circle{touch-action:none}
 .circle.go{scale:1.12}
 .circle.go::before{animation:ring 2s ease-out infinite}
 .circle.go::after{animation:ring 2s 1s ease-out infinite}
@@ -114,19 +115,27 @@ const info=d=>[wo(d),d.p,'Kosten '+LV[d.c],dur(d),d.n].filter(Boolean).join(' ·
 /* App war ueber Nacht offen: Datum, Wochentag und Saison neu laden */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open')){try{if(mode)sessionStorage.setItem('dd-mode','1')}catch(e){}location.reload()}});
 
-/* Neigen */
-let gx=0,gy=0,tX=0,tY=0,vx=0,vy=0,base=null,asked=false,seen=false,tiltState='Antippen zum Aktivieren';
-const clamp=v=>Math.max(-1,Math.min(1,v));
-function onTilt(e){if(e.gamma==null)return;seen=true;const a=(screen.orientation&&screen.orientation.angle)??window.orientation??0;
-let lr=e.gamma,fb=e.beta;if(a===90){lr=e.beta;fb=-e.gamma}else if(a===270||a===-90){lr=-e.beta;fb=e.gamma}else if(a===180){lr=-e.gamma;fb=-e.beta}
-if(base===null)base=fb;base+=(fb-base)*.004;gx+=(clamp(lr/60)-gx)*.08;gy+=(clamp((fb-base)/60)-gy)*.08}
-function askTilt(done=()=>{}){if(!window.DeviceOrientationEvent){tiltState='Von diesem Gerät nicht unterstützt';return done()}
-const on=()=>{addEventListener('deviceorientation',onTilt);setTimeout(()=>{tiltState=seen?'Aktiv':'Keine Sensordaten in dieser Ansicht';done()},800)};
-if(asked)return on();asked=true;
-if(DeviceOrientationEvent.requestPermission)DeviceOrientationEvent.requestPermission().then(r=>{if(r==='granted')on();else{asked=false;tiltState='Nicht erlaubt: Safari ganz schliessen und neu öffnen';done()}}).catch(()=>{asked=false;tiltState='Hier blockiert';done()});else on()}
-function tilt(){tX+=(gx-tX)*.025;tY+=(gy-tY)*.025;
-const free=$('veil').classList.contains('on')?0:1,c=$('circle').style;c.marginLeft=tX*innerWidth*.08*free+'px';c.marginTop=tY*innerHeight*.04*free+'px';
-const base=Math.min(innerWidth*.52,230),q=Math.min(1,Math.abs(tX))*free;c.width=base*(1-.1*q)+'px';c.height=base*(1+.04*q)+'px'}
+/* Finger: die Blase folgt dem Finger und schwirrt beim Loslassen aus (keine Freigabe noetig) */
+let tX=0,tY=0,ox=0,oy=0,vx=0,vy=0,gx=0,gy=0,finger=null,grab=false,swiped=false,last=0;
+function follow(x,y){const r=$('circle').getBoundingClientRect(),mx=innerWidth*.07,my=innerHeight*.035;
+gx=Math.max(-mx,Math.min(mx,(x-(r.left+r.width/2-ox))*.2));gy=Math.max(-my,Math.min(my,(y-(r.top+r.height/2-oy))*.12))}
+addEventListener('pointerdown',e=>{swiped=false;if(!e.isPrimary||e.target.closest('button:not(#circle),a,input,textarea,.sheet,#gate'))return;
+finger={id:e.pointerId,x:e.clientX,y:e.clientY};grab=false});
+addEventListener('pointermove',e=>{if(!finger||e.pointerId!==finger.id||busy||$('veil').classList.contains('on'))return;
+const moved=Math.hypot(e.clientX-finger.x,e.clientY-finger.y)>12;if(moved)swiped=true;
+if(!grab&&moved)grab=true;
+if(grab)follow(e.clientX,e.clientY)});
+const letGo=e=>{if(!finger||e.pointerId!==finger.id)return;
+if(grab){const a=vx,b=vy;vx+=-b*.15;vy+=a*.15} /* ein Hauch Drall */
+finger=null;grab=false;gx=gy=0};
+addEventListener('pointerup',letGo);addEventListener('pointercancel',letGo);
+function tilt(){const now_=performance.now(),dt=Math.min(.033,(now_-last)/1000||.016);last=now_;
+const free=$('veil').classList.contains('on')||busy?0:1;if(!free){grab=false;gx=gy=0}
+const k=grab?45:24,d=grab?12:6.5;vx+=((gx-ox)*k-vx*d)*dt;vy+=((gy-oy)*k-vy*d)*dt;ox+=vx*dt;oy+=vy*dt;
+tX+=(ox*free/(innerWidth*.5)-tX)*.04;tY+=(oy*free/(innerHeight*.5)-tY)*.04;
+const c=$('circle').style;c.marginLeft=ox*free+'px';c.marginTop=oy*free+'px';
+const q=Math.min(.035,Math.hypot(vx,vy)/4000)*free,a=Math.atan2(vy,vx);
+c.transform=q>.004?`rotate(${a}rad) scale(${1+q},${1-q*.8}) rotate(${-a}rad)`:''}
 
 /* Hintergrund */
 const cv=$('bg'),x=cv.getContext('2d');let W,H,speed=1,target=1,t=0,prev=0;
@@ -187,7 +196,7 @@ function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.len
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
 timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[wo(n),n.p,dur(n),n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},450)},again?950:850)}
-$('circle').onclick=()=>{askTilt();draw()};
+$('circle').onclick=()=>{if(swiped){swiped=false;return}draw()};
 $('again').onclick=()=>{$('result').classList.remove('open');setTimeout(draw,150)};
 /* Chili-Modus: gilt nur, bis die App geschlossen wird */
 let mode=false;
@@ -292,9 +301,8 @@ $('later').onclick=leave;
 let sure=false;$('jd').onclick=()=>{if(!sure){sure=true;$('jd').textContent='Wirklich löschen? Nochmals antippen';return}S.done.splice(S.done.indexOf(e),1);save();toast('Eintrag gelöscht');leave()};
 $('js').onclick=()=>{e.stars=n;save();toast('Bewertung gespeichert');leave()}}
 function journalList(root){show('Datejournal',S.done.length?S.done.map((e,i)=>item('j'+i,esc(e.t||(S.ideas.find(x=>x.id===e.id)||{}).t||'Date'),e.day.split('-').reverse().join('.')+(e.stars?' · '+'★'.repeat(e.stars):' · noch offen'))).reverse().join(''):'<p>Noch keine Einträge.</p>',root?undefined:menu);S.done.forEach((e,i)=>$('j'+i).onclick=()=>journal(e,()=>journalList(root)))}
-function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Dauer, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+item('m5','Neigen',seen?'Aktiv':tiltState)+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
+function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Dauer, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
 if($('m6')){$('m6').onclick=()=>sync();$('m7').onclick=logout}
-$('m5').onclick=()=>askTilt(()=>{const l=$('m5');if(l)l.querySelector('small').textContent=tiltState});
 $('m4').onclick=()=>journalList();
 $('m1').onclick=()=>form(null,menu);$('m2').onclick=library;$('m3').onclick=filters}
 function library(){show('Bibliothek',S.ideas.map((d,i)=>item('i'+i,esc(d.t),esc(info(d)))).join('')||'<p>Noch keine Ideen.</p>',menu);S.ideas.forEach((d,i)=>$('i'+i).onclick=()=>form(d,library))}
