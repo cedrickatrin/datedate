@@ -6,17 +6,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Date? Date!">
-<meta name="theme-color" content="#d8c4bd">
+<meta name="theme-color" content="#d6cbbe">
 <meta name="claude:search" content="A date idea picker over a slowly drifting warm gradient. Tap the minimal bubble circle to draw a suggestion. A gear opens settings to add, edit and filter date ideas. German language.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
+:root{--accent:#4a3b32;--ink:#2a201b}
+body.adult{--accent:#3d151a;--ink:#2e1216}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif;font-weight:300;color:#2e1216;background:#d8c4bd;-webkit-font-smoothing:antialiased}
-html{background:#d8c4bd}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif;font-weight:300;color:var(--ink);background:#d6cbbe;-webkit-font-smoothing:antialiased}
+html{background:#d6cbbe}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#sf .pick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin:10px 0;padding:8px 16px;border-radius:16px;border:1px dashed rgba(46,18,22,.3);font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -24,51 +27,58 @@ button{cursor:pointer;background:none;border:0}
 #bg,#grain{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh}
 #grain{opacity:.13;mix-blend-mode:overlay;pointer-events:none}
 header{position:fixed;z-index:1;left:28px;right:28px;top:calc(env(safe-area-inset-top) + 28px);display:flex;justify-content:space-between}
-h1{font-weight:200;font-size:56px;line-height:1;letter-spacing:-.02em}
+h1{font-weight:200;font-size:min(56px,10vw);line-height:1;letter-spacing:-.02em}
 h1 span{display:block;opacity:.4}
-.meta{text-align:right;font-size:14px;line-height:1.6}
-.circle{position:fixed;left:50%;top:50%;width:min(52vw,230px);height:min(52vw,230px);translate:-50% -50%;border:2.5px solid rgba(255,255,255,.85)!important;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.14));animation:morph 14s ease-in-out infinite;z-index:2;transition:margin 0s,scale 1.4s cubic-bezier(.6,0,.3,1),opacity 1.4s cubic-bezier(.6,0,.9,.6)}
+.meta{white-space:nowrap;text-align:right;font-size:14px;line-height:1.6}
+.circle{position:fixed;left:50%;top:50%;width:min(52vw,230px);height:min(52vw,230px);translate:-50% -50%;border:2.5px solid rgba(255,255,255,.85)!important;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.14));z-index:2;transition:margin 0s,scale 1s cubic-bezier(.6,0,.3,1),opacity 1s cubic-bezier(.6,0,.9,.6)}
 #veil{position:fixed;inset:0;z-index:1;background:rgba(250,246,243,.3);-webkit-backdrop-filter:blur(36px) saturate(1.15);backdrop-filter:blur(36px) saturate(1.15);opacity:0;visibility:hidden;clip-path:circle(min(29vw,129px) at 50% 50%);transition:opacity .8s,visibility .8s,clip-path 0s .8s}
-#veil.on{opacity:1;visibility:visible;clip-path:circle(75% at 50% 50%);transition:opacity .4s,visibility 0s,clip-path 1.4s cubic-bezier(.6,0,.3,1)}
+#veil.on{opacity:1;visibility:visible;clip-path:circle(75% at 50% 50%);transition:opacity .4s,visibility 0s,clip-path 1s cubic-bezier(.6,0,.3,1)}
 .circle::before,.circle::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(255,255,255,.7);opacity:0}
 .circle.go{scale:1.12}
-.circle.go,.circle.gone{animation:morph 3.2s ease-in-out infinite}
 .circle.go::before{animation:ring 2s ease-out infinite}
 .circle.go::after{animation:ring 2s 1s ease-out infinite}
 .circle.gone{scale:var(--k,7);opacity:0;pointer-events:none}
 @keyframes ring{0%{scale:1;opacity:.9}100%{scale:1.7;opacity:0}}
-@keyframes morph{0%,100%{border-radius:50%;transform:translateY(0)}25%{border-radius:54% 46% 49% 51%/48% 53% 47% 52%;transform:translateY(-4px)}50%{border-radius:47% 53% 53% 47%/53% 47% 53% 47%;transform:translateY(1px)}75%{border-radius:51% 49% 46% 54%/47% 51% 49% 53%;transform:translateY(4px)}}
 #gear{position:fixed;z-index:2;right:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:48px;height:48px;color:#f6f2f0;display:grid;place-items:center}
 #book{position:fixed;z-index:2;left:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:48px;height:48px;color:#f6f2f0;display:grid;place-items:center}
-#toast{position:fixed;left:80px;right:80px;bottom:calc(env(safe-area-inset-bottom) + 34px);text-align:center;color:#f6f2f0;font-size:15px}
+#chili{position:fixed;z-index:2;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 20px);width:48px;height:48px;color:#f6f2f0;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+#chili path{fill:transparent;transition:fill .4s}#chili path.pod{fill:#f6f2f0}
+#toast{position:fixed;left:80px;right:80px;bottom:calc(env(safe-area-inset-bottom) + 80px);text-align:center;color:#f6f2f0;font-size:15px}
 .glass{background:rgba(250,246,243,.72);-webkit-backdrop-filter:blur(30px) saturate(1.2);backdrop-filter:blur(30px) saturate(1.2);border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 60px -20px rgba(40,10,14,.45)}
-.sheet{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(92vw,480px);max-height:82%;overflow-y:auto;translate:-50% 30px;opacity:0;visibility:hidden;transition:translate 1.4s cubic-bezier(.2,.8,.2,1),opacity 1.4s,visibility 1.4s;padding:28px;border-radius:32px}
+.sheet{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(92vw,480px);max-height:82%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;translate:-50% 30px;opacity:0;visibility:hidden;transition:translate 1.4s cubic-bezier(.2,.8,.2,1),opacity 1.4s,visibility 1.4s;padding:28px;border-radius:32px}
 .sheet.open{translate:-50% 0;opacity:1;visibility:visible}
 #result{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 h2{font-weight:300;font-size:28px;line-height:1.2;margin-bottom:8px}
 .sheet p{font-size:15px;margin-bottom:20px}
 .row{display:flex;gap:10px}
-.btn{flex:1;padding:14px;border-radius:99px;border:1px solid #3d151a!important;text-align:center}
-.primary{background:#3d151a!important;color:#f6f2f0}
+.btn{flex:1;padding:14px;border-radius:99px;border:1px solid var(--accent)!important;text-align:center}
+.primary{background:var(--accent)!important;color:#f6f2f0}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
 .x{width:44px;height:44px;font-size:24px}
+.item>span{min-width:0;overflow-wrap:anywhere}
 .item{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid rgba(46,18,22,.15)!important;font-size:17px}
 .item small{display:block;opacity:.6;font-size:13px}
 label,.lab{display:block;font-size:13px;opacity:.7;margin:16px 0 6px}
 input,select,textarea{width:100%;padding:13px 16px;border-radius:16px;border:1px solid rgba(46,18,22,.18);background:rgba(255,255,255,.6);font-size:16px;-webkit-appearance:none;appearance:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{padding:9px 15px;border-radius:99px;border:1px solid rgba(46,18,22,.25)!important;font-size:15px}
-.chips button[aria-pressed=true]{background:#3d151a!important;color:#f6f2f0}
-.dots{display:flex}.dots button{width:44px;height:36px;display:grid;place-items:center}.dots i{width:16px;height:16px;border-radius:50%;border:1px solid #3d151a;transition:background .4s}.dots [aria-pressed=true] i{background:#3d151a}
-.photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:150px;margin-top:18px;border:1px solid rgba(46,18,22,.22);border-radius:20px;opacity:1;font-size:14px;background:center/cover;cursor:pointer}.photo.has svg,.photo.has span{display:none}
+.chips button[aria-pressed=true]{background:var(--accent)!important;color:#f6f2f0}
+.stars{display:flex;justify-content:center;gap:4px;margin:6px 0 24px}.stars button{width:48px;height:48px;display:grid;place-items:center}.stars path{stroke:var(--accent);fill:transparent;transition:fill .4s}.stars [aria-pressed=true] path{fill:var(--accent)}
+#hold,#hold *{cursor:default;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+
+.fill{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0}
+.burst{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;pointer-events:none}
+h1,.meta,.btn,.x{transition:color 1.2s,background-color 1.2s,border-color 1.2s}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style>
 <canvas id="bg"></canvas><canvas id="grain"></canvas>
-<header><h1><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta">St. Gallen<br><span id="season"></span><br><span id="wx"></span></div></header>
-<button class="circle" id="circle" aria-label="Date auslosen"></button>
+<header><h1 id="hold"><span id="day" style="opacity:1"></span><span id="date"></span></h1><div class="meta">St. Gallen<br><span id="season"></span><br><span id="wx"></span></div></header>
+<button class="circle" id="circle" aria-label="Date auslosen"><canvas class="fill" id="fill"></canvas></button>
 <div id="veil"></div>
 <p id="toast"></p>
 <button id="book" aria-label="Datejournal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg></button>
+<button id="chili" aria-label="Geheime Liste"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path class="pod" d="M15.500 8c2.500.5 3.500 2.500 2.500 5.500-1.800 5-7 7.500-13.500 6.500 4.500-1.500 6.500-3.500 7.500-7C12.800 9.500 13.500 8 15.500 8z"/><path d="M15.800 8c0-2 .8-3.500 2.700-4.500" fill="none"/></svg></button>
 <button id="gear" aria-label="Einstellungen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 3-1.8 1.6v1.8l1.8 1.6-1.7 3-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-3L6 11.900V10.1L4.2 8.500l1.7-3 2.300.8 1.6-.9z" stroke-linejoin="round"/></svg></button>
 <section class="sheet glass" id="result" aria-live="polite"><h2 id="rt"></h2><p id="ri"></p><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn primary" id="yes">Machen wir</button></div></section>
 <section class="sheet glass" id="panel"></section>
@@ -76,15 +86,17 @@ input,select,textarea{width:100%;padding:13px 16px;border-radius:16px;border:1px
 
 const $=id=>document.getElementById(id),now=new Date(),mo=now.getMonth();
 const season=mo<2||mo===11?'Winter':mo<5?'Frühling':mo<8?'Sommer':'Herbst';
-$('day').textContent=now.toLocaleDateString('de-CH',{weekday:'short'}).replace('.','');
+$('day').textContent=now.toLocaleDateString('de-CH',{weekday:'long'});
 $('date').textContent=now.getDate()+'.';$('season').textContent=season;
-const D=(t,o,c,h,s,w,p='',n='')=>({id:t,t,o,c,h,s,w,p,n});
 const Y='FSHW';
-const start=[D('Traumhaus skizzieren','Zuhause',20,2,Y,'egal','','Mit einer Flasche Wein'),D('Fondue-Abend','Zuhause',35,3,'HW','egal'),D('Pasta selber machen','Zuhause',15,2,Y,'egal'),D('Filmabend mit Motto','Zuhause',10,3,Y,'egal'),D('Guetzli backen','Zuhause',15,2,'W','egal'),D('Blind-Degustation','Zuhause',25,2,Y,'egal','','Schoggi, Käse oder Wein'),D('Brettspielabend','Zuhause',0,2,Y,'egal'),D('Apéro im Café Blumenmarkt','Draussen',30,2,'FSH','schön','St. Gallen'),D('Spaziergang auf Drei Weieren','Draussen',0,2,Y,'schön','St. Gallen'),D('Picknick im Stadtpark','Draussen',20,2,'FS','schön','St. Gallen'),D('Baden in den Drei Weieren','Draussen',0,3,'S','schön','St. Gallen'),D('Stiftsbibliothek','Drinnen',40,1,Y,'egal','St. Gallen'),D('Textilmuseum','Drinnen',30,2,Y,'egal','St. Gallen'),D('Bibliothek: Buch füreinander wählen','Drinnen',0,1,Y,'schlecht','St. Gallen'),D('Kinoabend','Drinnen',40,3,Y,'egal','St. Gallen')];
+const start=[];
 function load(){try{const s=JSON.parse(localStorage.getItem('datedate'));if(s&&s.ideas)return s}catch(e){}return{ideas:start,done:[],f:{b:'',o:'Alle',h:'',w:'egal'}}}
 const S=load();
 const LV=['','tief','mittel','hoch'],lv=c=>c>30?3:c>15?2:1;
 if(S.v!==2){[...S.ideas,...S.done].forEach(e=>e.c=lv(+e.c||0));S.f.b='';S.v=2}
+if(!S.clean){S.ideas=S.ideas.filter(d=>String(d.id).startsWith('u'));S.clean=1;try{localStorage.setItem('datedate',JSON.stringify(S))}catch(e){}}
+/* alte Bewertungen in Sterne umrechnen, Fotos entfernen */
+S.done.forEach(e=>{if(e.stars===undefined){const v=[e.me,e.her].filter(Boolean);e.stars=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0}delete e.img;delete e.me;delete e.her;delete e.note});
 const save=()=>{try{localStorage.setItem('datedate',JSON.stringify(S))}catch(e){toast('Speichern nicht möglich')}};
 function toast(t){$('toast').textContent=t;clearTimeout(toast.i);toast.i=setTimeout(()=>$('toast').textContent='',4000)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -110,14 +122,18 @@ function size(){W=cv.width=72;H=cv.height=Math.max(24,Math.round(72*(cv.clientHe
 const g=$('grain');g.width=g.clientWidth||innerWidth;g.height=g.clientHeight||innerHeight;const c=g.getContext('2d'),tile=document.createElement('canvas');tile.width=tile.height=160;const tc=tile.getContext('2d'),im=tc.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=Math.random()*255;im.data[i+3]=255}tc.putImageData(im,0,0);c.fillStyle=c.createPattern(tile,'repeat');c.fillRect(0,0,g.width,g.height)}
 /* x,y,Radius,Farbe,Weg x,Weg y,Tempo,Phase */
 const B=[[.95,.62,.85,'184,66,30',.16,.14,.23,1],[.55,.48,.62,'236,140,64',.24,.18,.31,2],[.5,1.02,.75,'52,14,22',.30,.12,.19,4],[1,.95,.55,'112,22,40',.18,.22,.27,3],[0,1,.45,'132,126,125',.20,.14,.21,5],[.05,.02,.78,'244,242,241',.20,.14,.17,0]];
-function paint(){const fx=a=>Math.sin(a)+.35*Math.sin(a*.53+1.7);x.fillStyle='#d8c4bd';x.fillRect(0,0,W,H);const R=Math.max(W,H);
-for(const[a,b,r,c,dx,dy,s,p]of B){const px=(a+dx*1.5*fx(t*s+p)+tX*(.03+p*.008))*W,py=(b+dy*1.5*fx(t*s*.8+p*2)+tY*(.015+p*.004))*H,rr=r*R*(1+.12*Math.sin(t*s*1.3+p));const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.75)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}}
+const CALM=['150,122,104','212,186,158','72,58,50','118,100,88','148,144,138','245,242,236','214,203,190'],
+RED=['196,38,28','244,120,32','72,6,18','146,12,36','176,82,66','247,230,218','224,112,66'];
+const A=CALM.map(c=>c.split(',').map(Number)),Z=RED.map(c=>c.split(',').map(Number));let m=0,mt=0;
+const tone=i=>A[i].map((v,k)=>Math.round(v+(Z[i][k]-v)*m)).join(',');
+function paint(x=cv.getContext('2d')){m+=(mt-m)*.022;const fx=a=>Math.sin(a)+.35*Math.sin(a*.53+1.7);x.fillStyle=`rgb(${tone(6)})`;x.fillRect(0,0,W,H);const R=Math.max(W,H);
+for(const[n,[a,b,r,,dx,dy,s,p]]of B.entries()){const c=tone(n);const px=(a+dx*1.5*fx(t*s+p)+tX*(.03+p*.008))*W,py=(b+dy*1.5*fx(t*s*.8+p*2)+tY*(.015+p*.004))*H,rr=r*R*(1+.12*Math.sin(t*s*1.3+p))*(n===5?1-.22*m:n<4?1+.14*m:1-.1*m);const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.75)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}}
 /* Randfarbe des Browsers laufend dem Verlauf angleichen */
 const meta=document.querySelector('meta[name=theme-color]');
 function edge(){const d=x.getImageData(0,0,W,1).data;let a=0,b=0,c=0;for(let i=0;i<d.length;i+=4){a+=d[i];b+=d[i+1];c+=d[i+2]}
 const col=`rgb(${Math.round(a/W)},${Math.round(b/W)},${Math.round(c/W)})`;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=col;meta.content=col}
 let frame=0;
-function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();requestAnimationFrame(loop)}
+function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);requestAnimationFrame(loop)}
 size();paint();requestAnimationFrame(loop);addEventListener('resize',()=>{size();paint()});
 
 /* Wetter St. Gallen fuer den naechsten Dienstag */
@@ -132,7 +148,7 @@ live=c<=3&&rain<40?'schön':'schlecht';
 const word=c<=1?'sonnig':c<=3?'bewölkt':c<=48?'Nebel':(c>=71&&c<=77)||c===85||c===86?'Schnee':c>=95?'Gewitter':'Regen';
 $('wx').textContent=`Di: ${word}, ${Math.round(q.temperature_2m_max[i])}°`}catch(e){live=null;$('wx').textContent=''}}
 weatherLoad();document.addEventListener('visibilitychange',()=>{if(!document.hidden)weatherLoad()});
-function score(id){const v=S.done.filter(e=>e.id===id).flatMap(e=>[e.me,e.her]).filter(Boolean);if(!v.length)return 1;const a=v.reduce((x,y)=>x+y,0)/v.length;return a>=4?2:a>=3?1:.35}
+function score(id){const v=S.done.filter(e=>e.id===id).map(e=>e.stars).filter(Boolean);if(!v.length)return 1;const a=v.reduce((x,y)=>x+y,0)/v.length;return a>=4.5?3:a>=3.5?2:a>=2.5?1:a>=1.5?.5:.25}
 
 /* Auslosen */
 let pick=null,busy=false,timer;
@@ -142,38 +158,114 @@ const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
 const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
 let r=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((d,i)=>(r-=w[i])<0)||p[0]}
 function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');$('veil').classList.remove('on')}
-function draw(){if(busy)return;const n=choose();if(!n){reset();toast('Nichts passt. Lockere die Filter unten rechts.');return}
+function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.length?'Nichts passt. Filter lockern.':'Noch keine Ideen. Ergänze welche.');return}
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
-timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[n.o,n.p,n.h+' Std.',n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},1200)},again?2200:2000)}
+timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[n.o,n.p,n.h+' Std.',n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},900)},again?1450:1300)}
 $('circle').onclick=()=>{askTilt();draw()};
 $('again').onclick=()=>{$('result').classList.remove('open');setTimeout(draw,150)};
-$('yes').onclick=()=>{const e={id:pick.id,t:pick.t,c:pick.c,day:new Date().toISOString().slice(0,10),me:0,her:0,note:'',img:''};S.done.push(e);save();$('result').classList.remove('open');journal(e)};
+/* Chili-Modus: gilt nur, bis die App geschlossen wird */
+let mode=false;
+S.secret=(S.secret||[]).map(x=>typeof x==='string'?{t:x,img:''}:x);
+const chili=$('chili');
+function setMode(on){mode=on;mt=on?1:0;document.body.classList.toggle('adult',on);chili.style.opacity=on?1:0;chili.style.visibility=on?'visible':'hidden';}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode){endBurst(false);setMode(false);m=0;$('panel').classList.remove('open');$('panel').innerHTML='';reset()}});
+chili.onclick=()=>{reset();secretList()};
+const day=$('hold');
+/* Blase: derselbe Verlauf wie der Hintergrund, rund gezeichnet, mit Korn */
+const soft=document.createElement('canvas');soft.width=soft.height=96;
+const grainTile=document.createElement('canvas');grainTile.width=grainTile.height=160;
+{const c=grainTile.getContext('2d'),im=c.createImageData(160,160);for(let i=0;i<im.data.length;i+=4){im.data[i]=im.data[i+1]=im.data[i+2]=Math.random()*255;im.data[i+3]=255}c.putImageData(im,0,0)}
+function blobs(red,time){const c=soft.getContext('2d'),P=red?RED:CALM;c.fillStyle=`rgb(${P[6]})`;c.fillRect(0,0,96,96);
+B.forEach(([a,b,r,,dx,dy,sp,p],n)=>{const px=(a+dx*1.6*Math.sin(time*sp*4+p))*96,py=(b+dy*1.6*Math.cos(time*sp*3.2+p*2))*96,rr=r*96*(red?(n===5?.78:n<4?1.1:.9):1);const g=c.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${P[n]},1)`);g.addColorStop(.45,`rgba(${P[n]},.75)`);g.addColorStop(1,`rgba(${P[n]},0)`);c.fillStyle=g;c.fillRect(0,0,96,96)})}
+let fillRed=true,held=false,holdT=0,holdAt=0,h=0,beat=0,flow=0,shape=0;
+const ease=v=>v*v*(3-2*v);
+function outline(c,w,ht,rx,ry){const R=[0,1,2,3].map(i=>[rx[i]*w,ry[i]*ht]);c.beginPath();
+c.ellipse(R[0][0],R[0][1],R[0][0],R[0][1],0,Math.PI,Math.PI*1.5);c.ellipse(w-R[1][0],R[1][1],R[1][0],R[1][1],0,Math.PI*1.5,Math.PI*2);
+c.ellipse(w-R[2][0],ht-R[2][1],R[2][0],R[2][1],0,0,Math.PI*.5);c.ellipse(R[3][0],ht-R[3][1],R[3][0],R[3][1],0,Math.PI*.5,Math.PI);c.closePath()}
+const next=document.createElement('canvas');let burst=null;
+function pop(toRed){endBurst(false);const k=$('circle').getBoundingClientRect(),cvs=document.createElement('canvas');cvs.className='burst';
+cvs.width=Math.round(innerWidth/2);cvs.height=Math.round(cv.clientHeight/2);document.body.insertBefore(cvs,$('grain'));
+burst={cvs,red:toRed,p:0,x:k.left+k.width/2,y:k.top+k.height/2,r:k.width/2}}
+function endBurst(done){if(!burst)return;if(done){m=mt=burst.red?1:0;paint()}burst.cvs.remove();burst=null}
+function drawBurst(dt){if(!burst)return;const b=burst;b.p=Math.min(1,b.p+dt/2.4);const p=ease(b.p),c=b.cvs.getContext('2d'),W2=b.cvs.width,H2=b.cvs.height,k=W2/innerWidth;
+/* neuer Hintergrund, genau so wie er danach stehen bleibt */
+if(next.width!==W||next.height!==H){next.width=W;next.height=H}const keep=[m,mt];m=mt=b.red?1:0;paint(next.getContext('2d'));[m,mt]=keep;
+const cx=b.x*k,cy=b.y*k,far=Math.hypot(Math.max(cx,W2-cx),Math.max(cy,H2-cy)),R=b.r*k+(far*1.7-b.r*k)*p;
+c.globalCompositeOperation='source-over';c.globalAlpha=1;c.clearRect(0,0,W2,H2);c.drawImage(next,0,0,W2,H2);
+/* Farbe aus der Blase waechst mit und geht in den Hintergrund ueber */
+blobs(b.red,flow);c.globalAlpha=.82*(1-ease(Math.min(1,b.p/.85)));c.drawImage(soft,cx-R,cy-R,2*R,2*R);
+/* runde Form mit weicher werdendem Rand */
+c.globalAlpha=1;c.globalCompositeOperation='destination-in';const g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,'#000');g.addColorStop(Math.max(.55,.97-p*.6),'#000');g.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=g;c.fillRect(0,0,W2,H2);
+if(b.p>=1)endBurst(true)}
+function motion(dt){
+if(held){holdT=(performance.now()-holdAt)/1000;if(holdT>=3){held=false;toggle()}}
+h+=((held?Math.min(1,holdT/2.6):0)-h)*Math.min(1,dt*(held?5:2.2));
+const el=$('circle'),busyNow=el.classList.contains('go')||el.classList.contains('gone');
+beat+=dt*2.4;flow+=dt*(1+h*1.6);shape+=dt*(busyNow?2.2:.55+h*.9);
+/* weiche Verformung wie eine Blase */
+const amp=.05+.015*h,a=.5+amp*Math.sin(shape),b=.5+amp*Math.sin(shape*.83+2),c=.5+amp*Math.sin(shape*1.17+4),d=.5+amp*Math.sin(shape*.71+1);
+const rx=[a,1-a,1-b,b],ry=[c,d,1-d,1-c],pc=v=>(v*100).toFixed(2)+'%';
+el.style.borderRadius=rx.map(pc).join(' ')+' / '+ry.map(pc).join(' ');
+el.style.transform=`translateY(${(Math.sin(shape*.6)*4).toFixed(2)}px)`;
+const pulse=Math.sin(beat)*h,on=h>.003&&!busyNow;
+el.style.transition=on?'margin 0s,opacity 1s':'';el.style.scale=on?(1+.06*h+.035*pulse).toFixed(4):'';
+cv.style.transform=h>.003?`scale(${(1+.02*h+.02*pulse).toFixed(4)})`:'';
+const f=$('fill'),alpha=ease(Math.min(1,Math.max(0,(h-.08)/.8)));f.style.opacity=(alpha*.82).toFixed(3);
+if(alpha<.005)return;
+const k=Math.min(2,devicePixelRatio||1),w=Math.round(el.offsetWidth*k),ht=Math.round(el.offsetHeight*k);if(f.width!==w||f.height!==ht){f.width=w;f.height=ht}
+const g=f.getContext('2d');blobs(fillRed,flow);g.clearRect(0,0,w,ht);g.save();outline(g,w,ht,rx,ry);g.clip();g.drawImage(soft,0,0,w,ht);
+g.globalCompositeOperation='overlay';g.globalAlpha=.3;g.fillStyle=g.createPattern(grainTile,'repeat');g.fillRect(0,0,w,ht);g.restore()}
+function toggle(){const red=!mode;pop(red);setMode(red);mt=m;if(!mode){$('panel').classList.remove('open');$('panel').innerHTML=''}}
+function release(){held=false}
+day.addEventListener('pointerdown',()=>{held=true;holdT=0;holdAt=performance.now();fillRed=!mode});
+['pointerup','pointercancel','pointerleave'].forEach(n=>day.addEventListener(n,release));
+day.addEventListener('contextmenu',e=>e.preventDefault());
+let lastSecret=-1;
+function extra(e){let i;do{i=Math.floor(Math.random()*S.secret.length)}while(S.secret.length>1&&i===lastSecret);lastSecret=i;const it=S.secret[i];
+show('Und danach …',(it.img?`<img class="sym" id="sym" src="${it.img}" alt="Symbol" draggable="false"><p id="rev" style="min-height:24px;text-align:center"></p>`:`<p style="font-size:22px;margin:8px 0 24px">${esc(it.t)}</p>`)+`<div class="row">${S.secret.length>1?'<button class="btn" id="other">Anderes</button>':''}<button class="btn primary" id="go">Weiter</button></div>`,()=>journal(e));
+if($('other'))$('other').onclick=()=>extra(e);$('go').onclick=()=>journal(e);
+const im=$('sym');if(im){let h;const off=()=>{clearTimeout(h);$('rev')&&($('rev').textContent='')};
+im.onpointerdown=()=>h=setTimeout(()=>$('rev').textContent=it.t||'Ohne Text',600);['pointerup','pointercancel','pointerleave'].forEach(n=>im.addEventListener(n,off));im.oncontextmenu=ev=>ev.preventDefault()}}
+/* weissen oder hellen Hintergrund entfernen und auf das Symbol zuschneiden */
+function cutout(c){const g=c.getContext('2d'),w=c.width,h=c.height,img=g.getImageData(0,0,w,h),d=img.data,lum=i=>.299*d[i]+.587*d[i+1]+.114*d[i+2],edge=[];
+for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(x<3||y<3||x>w-4||y>h-4){const i=(y*w+x)*4;if(d[i+3]>250)edge.push(lum(i))}
+edge.sort((a,b)=>a-b);const bg=edge[edge.length>>1];
+if(edge.length>(w+h)*3&&bg>140)for(let i=0;i<d.length;i+=4)d[i+3]=Math.round(d[i+3]*Math.max(0,Math.min(1,(bg-28-lum(i))/(bg*.3))));
+let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+if(x1<=x0||y1<=y0)return c;g.putImageData(img,0,0);const o=document.createElement('canvas'),m=6;o.width=x1-x0+1+2*m;o.height=y1-y0+1+2*m;o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,m,m,x1-x0+1,y1-y0+1);return o}
+function pngSmall(file,done){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);done(cutout(c).toDataURL('image/png'))};im.onerror=()=>toast('Bild konnte nicht gelesen werden');im.src=u}
+const store=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));return true}catch(e){toast('Speicher voll');return false}};
+function secretList(){let img='';show('Geheime Liste',`<form id="sf" style="margin-bottom:8px"><input id="si" placeholder="Neue Aktivität" autocomplete="off">
+<label class="pick" id="pl"><span>Symbol oder Foto wählen</span><input type="file" accept="image/*" id="sp" hidden></label>
+<button class="btn primary" style="width:100%">Hinzufügen</button></form>`+S.secret.map((x,i)=>`<div class="item"><span style="display:flex;align-items:center;gap:12px">${x.img?`<img class="mini" src="${x.img}" alt="">`:''}${esc(x.t||'Nur Symbol')}</span><button type="button" class="x" data-i="${i}" aria-label="Löschen">×</button></div>`).join(''));
+$('sp').onchange=ev=>{const f=ev.target.files[0];if(f)pngSmall(f,u=>{img=u;$('pl').innerHTML=`<img class="mini" src="${u}" alt=""><span>Symbol gewählt</span>`})};
+$('sf').onsubmit=ev=>{ev.preventDefault();const t=$('si').value.trim();if(!t&&!img)return;S.secret.push({t,img});if(store())secretList();else S.secret.pop()};
+P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.secret.splice(+b.dataset.i,1);save();secretList()})}
+
+$('yes').onclick=()=>{const e={id:pick.id,t:pick.t,c:pick.c,day:new Date().toISOString().slice(0,10),stars:0};S.done.push(e);save();$('result').classList.remove('open');
+if(mode){if(S.secret.length)return extra(e);toast('Die geheime Liste ist noch leer')}journal(e)};
 
 /* Einstellungen */
 const P=$('panel');
+/* Seite festhalten: nur ein langes Fenster darf (hoch und runter) scrollen; bei offener Tastatur bleibt alles erreichbar */
+document.addEventListener('touchmove',e=>{const v=window.visualViewport;if(v&&v.height<innerHeight*.8)return;
+const sh=e.target.closest&&e.target.closest('.sheet');if(!sh||sh.scrollHeight<=sh.clientHeight+1)e.preventDefault()},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 function show(title,body,back){P.innerHTML=`<div class="head"><h2>${title}</h2><button class="x" aria-label="${back?'Zurück':'Schliessen'}">${back?'‹':'×'}</button></div>${body}`;P.querySelector('.x').onclick=back||(()=>{P.classList.remove('open');reset()});P.classList.add('open');P.scrollTop=0}
 const item=(id,a,b)=>`<button class="item" id="${id}"><span>${a}<small>${b}</small></span><span>›</span></button>`;
-const camera='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg>';
-const dots=(k,v)=>`<div class="dots" data-k="${k}">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} von 5" aria-pressed="${i<=v}"><i></i></button>`).join('')}</div>`;
-function shrink(file,done){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);done(c.toDataURL('image/jpeg',.72))};im.onerror=()=>toast('Foto konnte nicht gelesen werden');im.src=u}
-function journal(e,back){const d={me:e.me||0,her:e.her||0,note:e.note||'',img:e.img||''};
-show('Datejournal',`<p style="margin-bottom:4px">${esc(e.t||'Date')} · ${e.day.split('-').reverse().join('.')}</p>
-<span class="lab">Wie viel Spass hat es mir gemacht?</span>${dots('me',d.me)}
-<span class="lab">Und meiner Freundin?</span>${dots('her',d.her)}
-<label class="photo" id="ph">${camera}<span>Foto hinzufügen</span><input type="file" accept="image/*" id="file" hidden></label>
-<label for="jn">Notiz</label><textarea id="jn" rows="2">${esc(d.note)}</textarea>
-<div class="row" style="margin-top:14px"><button class="btn" id="later">Später</button><button class="btn primary" id="js">Speichern</button></div><button type="button" id="jd" style="display:block;margin:14px auto 0;padding:8px;font-size:14px;opacity:.65">Eintrag löschen</button>`,back||(()=>{P.classList.remove('open');reset()}));
-const pic=()=>{if(d.img){$('ph').style.backgroundImage=`url(${d.img})`;$('ph').classList.add('has')}};pic();
-$('file').onchange=ev=>{const f=ev.target.files[0];if(f)shrink(f,u=>{d.img=u;pic()})};
-P.querySelectorAll('.dots').forEach(g=>[...g.children].forEach((b,i,all)=>b.onclick=()=>{d[g.dataset.k]=i+1;all.forEach((o,j)=>o.setAttribute('aria-pressed',j<=i))}));
-$('jn').oninput=ev=>d.note=ev.target.value;
+const star='<svg width="34" height="34" viewBox="0 0 24 24" stroke-width="1" stroke-linejoin="round"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.800L12 16.800l-5.300 2.800 1.100-5.800L3.500 9.700l5.900-.8z"/></svg>';
+function journal(e,back){let n=e.stars||0;
 const leave=()=>{if(back)back();else{P.classList.remove('open');reset()}};
+show('Datejournal',`<p>${esc(e.t||'Date')} · ${e.day.split('-').reverse().join('.')}</p>
+<div class="stars" id="st">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} von 5 Sternen" aria-pressed="${i<=n}">${star}</button>`).join('')}</div>
+<div class="row"><button class="btn" id="later">Später</button><button class="btn primary" id="js">Speichern</button></div><button type="button" id="jd" style="display:block;margin:14px auto 0;padding:8px;font-size:14px;opacity:.65">Eintrag löschen</button>`,leave);
+[...$('st').children].forEach((b,i,all)=>b.onclick=()=>{n=i+1;all.forEach((o,j)=>o.setAttribute('aria-pressed',j<=i))});
 $('later').onclick=leave;
 let sure=false;$('jd').onclick=()=>{if(!sure){sure=true;$('jd').textContent='Wirklich löschen? Nochmals antippen';return}S.done.splice(S.done.indexOf(e),1);save();toast('Eintrag gelöscht');leave()};
-$('js').onclick=()=>{const old={...e};Object.assign(e,d);try{localStorage.setItem('datedate',JSON.stringify(S));toast('Im Journal gespeichert');leave()}catch(x){Object.assign(e,old);toast('Speicher voll: bitte ohne Foto speichern')}}}
-function journalList(root){show('Datejournal',S.done.length?S.done.map((e,i)=>item('j'+i,esc(e.t||(S.ideas.find(x=>x.id===e.id)||{}).t||'Date'),e.day.split('-').reverse().join('.')+(e.me?' · '+'●'.repeat(e.me):''))).reverse().join(''):'<p>Noch keine Einträge.</p>',root?undefined:menu);S.done.forEach((e,i)=>$('j'+i).onclick=()=>journal(e,()=>journalList(root)))}
-function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Zeit, Wetter')+item('m4','Datejournal','Bewertungen und Fotos')+item('m5','Neigen',seen?'Aktiv':tiltState));
+$('js').onclick=()=>{e.stars=n;save();toast('Bewertung gespeichert');leave()}}
+function journalList(root){show('Datejournal',S.done.length?S.done.map((e,i)=>item('j'+i,esc(e.t||(S.ideas.find(x=>x.id===e.id)||{}).t||'Date'),e.day.split('-').reverse().join('.')+(e.stars?' · '+'★'.repeat(e.stars):' · noch offen'))).reverse().join(''):'<p>Noch keine Einträge.</p>',root?undefined:menu);S.done.forEach((e,i)=>$('j'+i).onclick=()=>journal(e,()=>journalList(root)))}
+function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Zeit, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+item('m5','Neigen',seen?'Aktiv':tiltState));
 $('m5').onclick=()=>askTilt(()=>{const l=$('m5');if(l)l.querySelector('small').textContent=tiltState});
 $('m4').onclick=()=>journalList();
 $('m1').onclick=()=>form(null,menu);$('m2').onclick=library;$('m3').onclick=filters}
@@ -202,7 +294,9 @@ if(d){let sure=false;$('del').onclick=()=>{if(!sure){sure=true;$('del').textCont
 function filters(){const f=S.f;show('Filter',`<span class="lab">Budget höchstens</span>${chips('b',[['','Egal'],...levels],[String(f.b)])}
 <label for="h">Zeit bis (Std.)</label><input id="h" type="number" inputmode="decimal" min="0" value="${f.h}" placeholder="egal">
 <span class="lab">Wo</span>${chips('o',same(['Alle','Zuhause','Drinnen','Draussen']),[f.o])}
-<span class="lab">Wetter</span>${chips('w',[['auto','Automatisch'],...weather],[f.wm])}`,menu);
+<span class="lab">Wetter</span>${chips('w',[['auto','Automatisch'],...weather],[f.wm])}
+<div class="row" style="margin-top:22px"><button type="button" class="btn" id="fr">Filter zurücksetzen</button></div>`,menu);
+$('fr').onclick=()=>{Object.assign(f,{b:'',o:'Alle',h:'',wm:'auto'});save();filters();toast('Filter zurückgesetzt')};
 const up=()=>{f.b=val('b')[0];f.h=$('h').value;f.o=val('o')[0];f.wm=val('w')[0];save()};
 wire('o',false,up);wire('w',false,up);wire('b',false,up);$('h').oninput=up}
 $('book').onclick=()=>{reset();journalList(true)};
