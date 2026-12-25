@@ -32,13 +32,13 @@ button{cursor:pointer;background:none;border:0}
 <style>
 #bg,#grain{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh}
 #grain{opacity:.13;mix-blend-mode:overlay;pointer-events:none}
-header{position:fixed;z-index:1;left:28px;right:28px;top:calc(env(safe-area-inset-top) + 28px);display:flex;justify-content:space-between}
-h1{font-weight:200;font-size:min(56px,10vw);line-height:1;letter-spacing:-.02em}
+header{position:fixed;z-index:1;left:28px;right:28px;top:calc(env(safe-area-inset-top) + 28px);display:flex;justify-content:space-between;gap:18px}
+h1{font-weight:200;font-size:min(56px,9.4vw);line-height:1;letter-spacing:-.02em}
 h1 span{display:block;opacity:.4}
-.meta{white-space:nowrap;text-align:right;font-size:14px;line-height:1.6}
-.circle{position:fixed;left:50%;top:50%;width:min(52vw,230px);height:min(52vw,230px);translate:-50% -50%;border:2.5px solid rgba(255,255,255,.85)!important;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.14));z-index:2;transition:margin 0s,scale 1s cubic-bezier(.6,0,.3,1),opacity 1s cubic-bezier(.6,0,.9,.6)}
+.meta{min-width:0;text-align:right;font-size:14px;line-height:1.6}
+.circle{position:fixed;left:50%;top:50%;width:min(52vw,230px);height:min(52vw,230px);translate:-50% -50%;border:2.5px solid rgba(255,255,255,.85)!important;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.3),rgba(255,255,255,.03) 55%,rgba(255,255,255,.14));z-index:2;transition:margin 0s,scale .75s cubic-bezier(.6,0,.3,1),opacity .75s cubic-bezier(.6,0,.9,.6)}
 #veil{position:fixed;inset:0;z-index:1;background:rgba(250,246,243,.3);-webkit-backdrop-filter:blur(36px) saturate(1.15);backdrop-filter:blur(36px) saturate(1.15);opacity:0;visibility:hidden;clip-path:circle(min(29vw,129px) at 50% 50%);transition:opacity .8s,visibility .8s,clip-path 0s .8s}
-#veil.on{opacity:1;visibility:visible;clip-path:circle(75% at 50% 50%);transition:opacity .4s,visibility 0s,clip-path 1s cubic-bezier(.6,0,.3,1)}
+#veil.on{opacity:1;visibility:visible;clip-path:circle(75% at 50% 50%);transition:opacity .4s,visibility 0s,clip-path .75s cubic-bezier(.6,0,.3,1)}
 .circle::before,.circle::after{content:"";position:absolute;inset:0;border-radius:inherit;border:1.5px solid rgba(255,255,255,.7);opacity:0}
 .circle.go{scale:1.12}
 .circle.go::before{animation:ring 2s ease-out infinite}
@@ -49,9 +49,10 @@ h1 span{display:block;opacity:.4}
 #book{position:fixed;z-index:2;left:20px;bottom:calc(env(safe-area-inset-bottom) + 20px);width:48px;height:48px;color:#f6f2f0;display:grid;place-items:center}
 #chili{position:fixed;z-index:2;left:50%;translate:-50% 0;bottom:calc(env(safe-area-inset-bottom) + 20px);width:48px;height:48px;color:#f6f2f0;display:grid;place-items:center;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
 #chili path{fill:transparent;transition:fill .4s}#chili path.pod{fill:#f6f2f0}
-#toast{position:fixed;left:80px;right:80px;bottom:calc(env(safe-area-inset-bottom) + 80px);text-align:center;color:#f6f2f0;font-size:15px}
+#gear svg,#book svg,#chili svg{filter:drop-shadow(0 0 6px rgba(46,24,18,.45))}
+#toast{text-shadow:0 0 8px rgba(46,24,18,.6);position:fixed;left:80px;right:80px;bottom:calc(env(safe-area-inset-bottom) + 80px);text-align:center;color:#f6f2f0;font-size:15px}
 .glass{background:rgba(250,246,243,.72);-webkit-backdrop-filter:blur(30px) saturate(1.2);backdrop-filter:blur(30px) saturate(1.2);border:1px solid rgba(255,255,255,.7);box-shadow:0 20px 60px -20px rgba(40,10,14,.45)}
-.sheet{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(92vw,480px);max-height:82%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;translate:-50% 30px;opacity:0;visibility:hidden;transition:translate 1.4s cubic-bezier(.2,.8,.2,1),opacity 1.4s,visibility 1.4s;padding:28px;border-radius:32px}
+.sheet{position:fixed;z-index:3;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16px);width:min(92vw,480px);max-height:82%;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;translate:-50% 30px;opacity:0;visibility:hidden;transition:translate .8s cubic-bezier(.2,.8,.2,1),opacity .8s,visibility .8s;padding:28px;border-radius:32px}
 .sheet.open{translate:-50% 0;opacity:1;visibility:visible}
 #result{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 h2{font-weight:300;font-size:28px;line-height:1.2;margin-bottom:8px}
@@ -106,8 +107,9 @@ S.done.forEach(e=>{if(e.stars===undefined){const v=[e.me,e.her].filter(Boolean);
 const save=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));queueSync()}catch(e){toast('Speichern nicht möglich')}};
 function toast(t){$('toast').textContent=t;clearTimeout(toast.i);toast.i=setTimeout(()=>$('toast').textContent='',4000)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dur=d=>d.full?'Ganztags':d.h+' Std.';
-const info=d=>[d.o,d.p,'Kosten '+LV[d.c],dur(d),d.n].filter(Boolean).join(' · ');
+const dur=d=>d.full?'Ganztags':'';
+const wo=d=>d.o.split(',').join(' & ');
+const info=d=>[wo(d),d.p,'Kosten '+LV[d.c],dur(d),d.n].filter(Boolean).join(' · ');
 
 /* App war ueber Nacht offen: Datum, Wochentag und Saison neu laden */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open'))location.reload()});
@@ -175,16 +177,16 @@ function score(id){const v=S.done.filter(e=>e.id===id).map(e=>e.stars).filter(Bo
 
 /* Auslosen */
 let pick=null,busy=false,timer;
-function pool(){const f=S.f,wt=f.wm==='auto'?live||'egal':f.wm;return S.ideas.filter(d=>(!d.p||here.keys.includes(normOrt(d.p)))&&d.s.includes(season[0])&&(f.b===''||d.c<=+f.b)&&(f.o==='Alle'||d.o===f.o)&&(f.h===''||d.h<=+f.h)&&(wt==='egal'||d.w==='egal'||d.w===wt))}
+function pool(){const f=S.f,wt=f.wm==='auto'?live||'egal':f.wm;return S.ideas.filter(d=>(!d.p||here.keys.includes(normOrt(d.p)))&&d.s.includes(season[0])&&(f.b===''||d.c<=+f.b)&&(f.o==='Alle'||d.o.split(',').includes(f.o))&&!(f.nf&&d.full)&&(wt==='egal'||d.w==='egal'||d.w===wt))}
 function choose(){let p=pool();if(!p.length)return null;if(p.length>1&&pick)p=p.filter(d=>d.id!==pick.id);
 const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
 const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
 let r=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((d,i)=>(r-=w[i])<0)||p[0]}
 function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');$('veil').classList.remove('on');queueSync()}
-function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.length?'Nichts passt. Filter lockern.':'Noch keine Ideen. Ergänze welche.');return}
+function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.length?'Hier passt nichts. Filter oder Ortschaft prüfen.':'Noch keine Ideen. Ergänze welche.');return}
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
-timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[n.o,n.p,dur(n),n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},900)},again?1450:1300)}
+timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[wo(n),n.p,dur(n),n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},450)},again?950:850)}
 $('circle').onclick=()=>{askTilt();draw()};
 $('again').onclick=()=>{$('result').classList.remove('open');setTimeout(draw,150)};
 /* Chili-Modus: gilt nur, bis die App geschlossen wird */
@@ -211,7 +213,7 @@ function pop(toRed){endBurst(false);const k=$('circle').getBoundingClientRect(),
 cvs.width=Math.round(innerWidth/2);cvs.height=Math.round(cv.clientHeight/2);document.body.insertBefore(cvs,$('grain'));
 burst={cvs,red:toRed,p:0,x:k.left+k.width/2,y:k.top+k.height/2,r:k.width/2}}
 function endBurst(done){if(!burst)return;if(done){m=mt=burst.red?1:0;paint()}burst.cvs.remove();burst=null}
-function drawBurst(dt){if(!burst)return;const b=burst;b.p=Math.min(1,b.p+dt/2.4);const p=ease(b.p),c=b.cvs.getContext('2d'),W2=b.cvs.width,H2=b.cvs.height,k=W2/innerWidth;
+function drawBurst(dt){if(!burst)return;const b=burst;b.p=Math.min(1,b.p+dt/1.7);const p=ease(b.p),c=b.cvs.getContext('2d'),W2=b.cvs.width,H2=b.cvs.height,k=W2/innerWidth;
 /* neuer Hintergrund, genau so wie er danach stehen bleibt */
 if(next.width!==W||next.height!==H){next.width=W;next.height=H}const keep=[m,mt];m=mt=b.red?1:0;paint(next.getContext('2d'));[m,mt]=keep;
 const cx=b.x*k,cy=b.y*k,far=Math.hypot(Math.max(cx,W2-cx),Math.max(cy,H2-cy)),R=b.r*k+(far*1.7-b.r*k)*p;
@@ -289,7 +291,7 @@ $('later').onclick=leave;
 let sure=false;$('jd').onclick=()=>{if(!sure){sure=true;$('jd').textContent='Wirklich löschen? Nochmals antippen';return}S.done.splice(S.done.indexOf(e),1);save();toast('Eintrag gelöscht');leave()};
 $('js').onclick=()=>{e.stars=n;save();toast('Bewertung gespeichert');leave()}}
 function journalList(root){show('Datejournal',S.done.length?S.done.map((e,i)=>item('j'+i,esc(e.t||(S.ideas.find(x=>x.id===e.id)||{}).t||'Date'),e.day.split('-').reverse().join('.')+(e.stars?' · '+'★'.repeat(e.stars):' · noch offen'))).reverse().join(''):'<p>Noch keine Einträge.</p>',root?undefined:menu);S.done.forEach((e,i)=>$('j'+i).onclick=()=>journal(e,()=>journalList(root)))}
-function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Zeit, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+item('m5','Neigen',seen?'Aktiv':tiltState)+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
+function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Dauer, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+item('m5','Neigen',seen?'Aktiv':tiltState)+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
 if($('m6')){$('m6').onclick=()=>sync();$('m7').onclick=logout}
 $('m5').onclick=()=>askTilt(()=>{const l=$('m5');if(l)l.querySelector('small').textContent=tiltState});
 $('m4').onclick=()=>journalList();
@@ -303,28 +305,27 @@ const levels=[['1','Tief'],['2','Mittel'],['3','Hoch']],seasons=[['F','Frühling
 function form(d,back){const v=d||{t:'',o:'Zuhause',c:1,h:2,s:Y,w:'egal',p:'',n:''};
 show(d?'Idee ändern':'Neue Idee',`<form id="fm" novalidate><label for="ft">Titel</label><input id="ft" value="${esc(v.t)}" placeholder="z. B. Töpfern">
 <label for="fp">Ortschaft</label><input id="fp" value="${esc(v.p)}" placeholder="leer = überall möglich">
-<span class="lab">Wo</span>${chips('fo',same(['Zuhause','Drinnen','Draussen']),[v.o])}
+<span class="lab">Wo</span>${chips('fo',same(['Zuhause','Drinnen','Draussen']),v.o.split(','))}
 <span class="lab">Kosten</span>${chips('fc',levels,[String(v.c)])}
 <span class="lab">Dauer</span>${chips('ff',[['1','Ganztagesaktivität']],v.full?['1']:[])}
-<div id="fhw" ${v.full?'hidden':''}><label for="fh">Stunden</label><input id="fh" type="number" inputmode="decimal" min="0.5" step="0.5" value="${v.h}"></div>
 <span class="lab">Saison</span>${chips('fs',seasons,[...v.s])}
 <span class="lab">Wetter</span>${chips('fw',weather,[v.w])}
 <label for="fn">Notiz</label><textarea id="fn" rows="2">${esc(v.n)}</textarea>
 <p id="err" style="margin:10px 0 0"></p>
 <div class="row" style="margin-top:12px">${d?'<button type="button" class="btn" id="del">Löschen</button>':''}<button class="btn primary">Speichern</button></div></form>`,back);
-wire('ff',true,()=>$('fhw').hidden=val('ff').length>0);wire('fo');wire('fc');wire('fs',true);wire('fw');
-$('fm').onsubmit=e=>{e.preventDefault();const tt=$('ft').value.trim(),s=val('fs').join('');if(!tt||!s){$('err').textContent='Bitte Titel und mindestens eine Saison angeben.';return}
-const n={id:d?d.id:'u'+Date.now(),t:tt,p:$('fp').value.trim(),o:val('fo')[0],c:+val('fc')[0],h:val('ff').length?8:+$('fh').value||2,full:val('ff').length>0,s,w:val('fw')[0],n:$('fn').value.trim()};
+wire('ff',true);wire('fo',true);wire('fc');wire('fs',true);wire('fw');
+$('fm').onsubmit=e=>{e.preventDefault();const tt=$('ft').value.trim(),s=val('fs').join('');if(!tt||!s||!val('fo').length){$('err').textContent='Bitte Titel, «Wo» und mindestens eine Saison angeben.';return}
+const n={id:d?d.id:'u'+Date.now(),t:tt,p:$('fp').value.trim(),o:val('fo').join(','),c:+val('fc')[0],full:val('ff').length>0,s,w:val('fw')[0],n:$('fn').value.trim()};
 if(d)S.ideas[S.ideas.indexOf(d)]=n;else S.ideas.push(n);save();library();toast('Gespeichert')};
 if(d){let sure=false;$('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Wirklich löschen?';return}S.ideas.splice(S.ideas.indexOf(d),1);save();library()}}}
 function filters(){const f=S.f;show('Filter',`<span class="lab">Budget höchstens</span>${chips('b',[['','Egal'],...levels],[String(f.b)])}
-<label for="h">Zeit bis (Std.)</label><input id="h" type="number" inputmode="decimal" min="0" value="${f.h}" placeholder="egal">
+<span class="lab">Dauer</span>${chips('n',[['1','Ganztägige ausblenden']],f.nf?['1']:[])}
 <span class="lab">Wo</span>${chips('o',same(['Alle','Zuhause','Drinnen','Draussen']),[f.o])}
 <span class="lab">Wetter</span>${chips('w',[['auto','Automatisch'],...weather],[f.wm])}
 <div class="row" style="margin-top:22px"><button type="button" class="btn" id="fr">Filter zurücksetzen</button></div>`,menu);
-$('fr').onclick=()=>{Object.assign(f,{b:'',o:'Alle',h:'',wm:'auto'});save();filters();toast('Filter zurückgesetzt')};
-const up=()=>{f.b=val('b')[0];f.h=$('h').value;f.o=val('o')[0];f.wm=val('w')[0];save()};
-wire('o',false,up);wire('w',false,up);wire('b',false,up);$('h').oninput=up}
+$('fr').onclick=()=>{Object.assign(f,{b:'',o:'Alle',nf:false,wm:'auto'});save();filters();toast('Filter zurückgesetzt')};
+const up=()=>{f.b=val('b')[0];f.nf=val('n').length>0;f.o=val('o')[0];f.wm=val('w')[0];save()};
+wire('o',false,up);wire('w',false,up);wire('b',false,up);wire('n',true,up)}
 $('book').onclick=()=>{reset();journalList(true)};
 $('gear').onclick=()=>{if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();menu()};
 /* ---------- Login und gemeinsame Speicherung (Supabase) ---------- */
