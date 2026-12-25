@@ -6,13 +6,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Date? Date!">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="apple-touch-icon.png">
 <meta name="theme-color" content="#d6cbbe">
 <meta name="claude:search" content="A date idea picker over a slowly drifting warm gradient. Tap the minimal bubble circle to draw a suggestion. A gear opens settings to add, edit and filter date ideas. German language.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <style>
 :root{--accent:#4a3b32;--ink:#2a201b}
 body.adult{--accent:#3d151a;--ink:#2e1216}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif;font-weight:300;color:var(--ink);background:#d6cbbe;-webkit-font-smoothing:antialiased}
 html{background:#d6cbbe}
@@ -20,6 +22,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #sf .pick{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;margin:10px 0;padding:8px 16px;border-radius:16px;border:1px dashed rgba(46,18,22,.3);font-size:15px;cursor:pointer}
+#gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(250,246,243,.35);-webkit-backdrop-filter:blur(36px);backdrop-filter:blur(36px)}
+#gate form{width:min(86vw,360px);padding:28px;border-radius:32px}
+#gate p{margin:4px 0 18px;font-size:15px}#gate #le{min-height:22px;margin:8px 0}
+#gate .btn{width:100%}
 </style>
 </head>
 <body>
@@ -97,10 +103,13 @@ if(S.v!==2){[...S.ideas,...S.done].forEach(e=>e.c=lv(+e.c||0));S.f.b='';S.v=2}
 if(!S.clean){S.ideas=S.ideas.filter(d=>String(d.id).startsWith('u'));S.clean=1;try{localStorage.setItem('datedate',JSON.stringify(S))}catch(e){}}
 /* alte Bewertungen in Sterne umrechnen, Fotos entfernen */
 S.done.forEach(e=>{if(e.stars===undefined){const v=[e.me,e.her].filter(Boolean);e.stars=v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0}delete e.img;delete e.me;delete e.her;delete e.note});
-const save=()=>{try{localStorage.setItem('datedate',JSON.stringify(S))}catch(e){toast('Speichern nicht möglich')}};
+const save=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));queueSync()}catch(e){toast('Speichern nicht möglich')}};
 function toast(t){$('toast').textContent=t;clearTimeout(toast.i);toast.i=setTimeout(()=>$('toast').textContent='',4000)}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const info=d=>[d.o,d.p,'Kosten '+LV[d.c],d.h+' Std.',d.n].filter(Boolean).join(' · ');
+
+/* App war ueber Nacht offen: Datum, Wochentag und Saison neu laden */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open'))location.reload()});
 
 /* Neigen */
 let gx=0,gy=0,tX=0,tY=0,vx=0,vy=0,base=null,asked=false,seen=false,tiltState='Antippen zum Aktivieren';
@@ -157,7 +166,7 @@ function choose(){let p=pool();if(!p.length)return null;if(p.length>1&&pick)p=p.
 const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
 const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
 let r=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((d,i)=>(r-=w[i])<0)||p[0]}
-function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');$('veil').classList.remove('on')}
+function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');$('veil').classList.remove('on');queueSync()}
 function draw(){if(busy)return;const n=choose();if(!n){reset();toast(S.ideas.length?'Nichts passt. Filter lockern.':'Noch keine Ideen. Ergänze welche.');return}
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
@@ -235,15 +244,15 @@ if(edge.length>(w+h)*3&&bg>140)for(let i=0;i<d.length;i+=4)d[i+3]=Math.round(d[i
 let x0=w,y0=h,x1=0,y1=0;for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>40){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
 if(x1<=x0||y1<=y0)return c;g.putImageData(img,0,0);const o=document.createElement('canvas'),m=6;o.width=x1-x0+1+2*m;o.height=y1-y0+1+2*m;o.getContext('2d').drawImage(c,x0,y0,x1-x0+1,y1-y0+1,m,m,x1-x0+1,y1-y0+1);return o}
 function pngSmall(file,done){const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);done(cutout(c).toDataURL('image/png'))};im.onerror=()=>toast('Bild konnte nicht gelesen werden');im.src=u}
-const store=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));return true}catch(e){toast('Speicher voll');return false}};
+const store=()=>{try{localStorage.setItem('datedate',JSON.stringify(S));queueSync();return true}catch(e){toast('Speicher voll');return false}};
 function secretList(){let img='';show('Geheime Liste',`<form id="sf" style="margin-bottom:8px"><input id="si" placeholder="Neue Aktivität" autocomplete="off">
 <label class="pick" id="pl"><span>Symbol oder Foto wählen</span><input type="file" accept="image/*" id="sp" hidden></label>
 <button class="btn primary" style="width:100%">Hinzufügen</button></form>`+S.secret.map((x,i)=>`<div class="item"><span style="display:flex;align-items:center;gap:12px">${x.img?`<img class="mini" src="${x.img}" alt="">`:''}${esc(x.t||'Nur Symbol')}</span><button type="button" class="x" data-i="${i}" aria-label="Löschen">×</button></div>`).join(''));
 $('sp').onchange=ev=>{const f=ev.target.files[0];if(f)pngSmall(f,u=>{img=u;$('pl').innerHTML=`<img class="mini" src="${u}" alt=""><span>Symbol gewählt</span>`})};
 $('sf').onsubmit=ev=>{ev.preventDefault();const t=$('si').value.trim();if(!t&&!img)return;S.secret.push({t,img});if(store())secretList();else S.secret.pop()};
-P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{S.secret.splice(+b.dataset.i,1);save();secretList()})}
+P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Löschen?';b.style.cssText='width:auto;font-size:14px;padding:0 6px';return}S.secret.splice(+b.dataset.i,1);save();secretList()})}
 
-$('yes').onclick=()=>{const e={id:pick.id,t:pick.t,c:pick.c,day:new Date().toISOString().slice(0,10),stars:0};S.done.push(e);save();$('result').classList.remove('open');
+$('yes').onclick=()=>{const e={id:pick.id,t:pick.t,c:pick.c,day:new Date().toLocaleDateString('sv-SE'),stars:0};S.done.push(e);save();$('result').classList.remove('open');
 if(mode){if(S.secret.length)return extra(e);toast('Die geheime Liste ist noch leer')}journal(e)};
 
 /* Einstellungen */
@@ -252,6 +261,7 @@ const P=$('panel');
 document.addEventListener('touchmove',e=>{const v=window.visualViewport;if(v&&v.height<innerHeight*.8)return;
 const sh=e.target.closest&&e.target.closest('.sheet');if(!sh||sh.scrollHeight<=sh.clientHeight+1)e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function show(title,body,back){P.innerHTML=`<div class="head"><h2>${title}</h2><button class="x" aria-label="${back?'Zurück':'Schliessen'}">${back?'‹':'×'}</button></div>${body}`;P.querySelector('.x').onclick=back||(()=>{P.classList.remove('open');reset()});P.classList.add('open');P.scrollTop=0}
 const item=(id,a,b)=>`<button class="item" id="${id}"><span>${a}<small>${b}</small></span><span>›</span></button>`;
 const star='<svg width="34" height="34" viewBox="0 0 24 24" stroke-width="1" stroke-linejoin="round"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.800L12 16.800l-5.300 2.800 1.100-5.800L3.500 9.700l5.900-.8z"/></svg>';
@@ -265,11 +275,12 @@ $('later').onclick=leave;
 let sure=false;$('jd').onclick=()=>{if(!sure){sure=true;$('jd').textContent='Wirklich löschen? Nochmals antippen';return}S.done.splice(S.done.indexOf(e),1);save();toast('Eintrag gelöscht');leave()};
 $('js').onclick=()=>{e.stars=n;save();toast('Bewertung gespeichert');leave()}}
 function journalList(root){show('Datejournal',S.done.length?S.done.map((e,i)=>item('j'+i,esc(e.t||(S.ideas.find(x=>x.id===e.id)||{}).t||'Date'),e.day.split('-').reverse().join('.')+(e.stars?' · '+'★'.repeat(e.stars):' · noch offen'))).reverse().join(''):'<p>Noch keine Einträge.</p>',root?undefined:menu);S.done.forEach((e,i)=>$('j'+i).onclick=()=>journal(e,()=>journalList(root)))}
-function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Zeit, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+item('m5','Neigen',seen?'Aktiv':tiltState));
+function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Zeit, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+item('m5','Neigen',seen?'Aktiv':tiltState)+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
+if($('m6')){$('m6').onclick=()=>sync();$('m7').onclick=logout}
 $('m5').onclick=()=>askTilt(()=>{const l=$('m5');if(l)l.querySelector('small').textContent=tiltState});
 $('m4').onclick=()=>journalList();
 $('m1').onclick=()=>form(null,menu);$('m2').onclick=library;$('m3').onclick=filters}
-function library(){show('Bibliothek',S.ideas.map((d,i)=>item('i'+i,esc(d.t),esc(info(d)))).join(''),menu);S.ideas.forEach((d,i)=>$('i'+i).onclick=()=>form(d,library))}
+function library(){show('Bibliothek',S.ideas.map((d,i)=>item('i'+i,esc(d.t),esc(info(d)))).join('')||'<p>Noch keine Ideen.</p>',menu);S.ideas.forEach((d,i)=>$('i'+i).onclick=()=>form(d,library))}
 const chips=(name,opts,on)=>`<div class="chips" id="${name}">${opts.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${on.includes(v)}">${l}</button>`).join('')}</div>`;
 function wire(name,multi,cb){const b=[...$(name).children];b.forEach(el=>el.onclick=()=>{if(multi)el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true');else b.forEach(o=>o.setAttribute('aria-pressed',o===el));cb&&cb()})}
 const val=name=>[...$(name).children].filter(e=>e.getAttribute('aria-pressed')==='true').map(e=>e.dataset.v);
@@ -301,6 +312,53 @@ const up=()=>{f.b=val('b')[0];f.h=$('h').value;f.o=val('o')[0];f.wm=val('w')[0];
 wire('o',false,up);wire('w',false,up);wire('b',false,up);$('h').oninput=up}
 $('book').onclick=()=>{reset();journalList(true)};
 $('gear').onclick=()=>{if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();menu()};
+/* ---------- Login und gemeinsame Speicherung (Supabase) ---------- */
+const SB='https://hgkjebbxgnjuhhruhiwl.supabase.co',KEY='sb_publishable_lxjitKEdliapNsrmA-L_sg_uFNyzXnp',MAIL='paar@example.com';
+const CLOUD=location.hostname.endsWith('github.io');
+let auth=null;try{auth=JSON.parse(localStorage.getItem('datedate-auth'))}catch(e){}
+let syncing=false,again_=false,syncTimer,syncState='Noch nicht abgeglichen';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v);
+const hash=o=>{const s=stable(o);let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0}return a+'.'+b+'.'+s.length};
+const KINDS={i:['ideas',d=>d.id],d:['done',d=>d.k],s:['secret',d=>d.k]};
+function locals(){S.done.forEach(e=>e.k=e.k||uid());S.secret.forEach(e=>e.k=e.k||uid());const m=new Map();
+for(const[p,[list,id]]of Object.entries(KINDS))S[list].forEach(d=>m.set(p+':'+id(d),d));return m}
+async function token(body,type){const r=await fetch(SB+'/auth/v1/token?grant_type='+type,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(!r.ok)throw{status:r.status};const j=await r.json();auth={at:j.access_token,rt:j.refresh_token,exp:Date.now()+(j.expires_in-60)*1000};localStorage.setItem('datedate-auth',JSON.stringify(auth))}
+async function api(path,opt={}){if(Date.now()>auth.exp){try{await token({refresh_token:auth.rt},'refresh_token')}catch(e){if(e.status===400||e.status===401||e.status===403)logout();throw e}}
+const r=await fetch(SB+'/rest/v1/'+path,{...opt,headers:{apikey:KEY,Authorization:'Bearer '+auth.at,'Content-Type':'application/json',...opt.headers}});
+if(!r.ok){if(r.status===401)auth.exp=0;throw{status:r.status}}return r}
+async function sync(){if(!CLOUD||!auth)return;if(syncing){again_=true;return}syncing=true;
+try{S.sh=S.sh||{};
+/* 1. eigene Aenderungen hochladen */
+const mine=locals(),rows=[],sent={},at=new Date().toISOString();
+mine.forEach((d,key)=>{const h=hash(d);if(S.sh[key]!==h){rows.push({id:key,kind:key[0],data:d,deleted:false,updated_at:at});sent[key]=h}});
+for(const key in S.sh)if(!mine.has(key)){rows.push({id:key,kind:key[0],data:{},deleted:true,updated_at:at});sent[key]=null}
+if(rows.length){await api('items?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify(rows)});
+for(const key in sent){if(sent[key]===null)delete S.sh[key];else S.sh[key]=sent[key]}}
+/* 2. Aenderungen vom anderen Handy holen, aber nie waehrend ein Fenster offen ist */
+if(!document.querySelector('.sheet.open')){const remote=[];for(let from=0;;from+=1000){const part=await(await api(`items?select=id,data,deleted&order=id&limit=1000&offset=${from}`)).json();remote.push(...part);if(part.length<1000)break}
+if(!document.querySelector('.sheet.open')){const now_=locals();let changed=false;
+for(const r of remote){const p=r.id[0];if(!KINDS[p])continue;const[list,id]=KINDS[p],cur=now_.get(r.id),h=cur?hash(cur):undefined;
+if(h!==S.sh[r.id])continue; /* hier inzwischen geaendert: geht beim naechsten Mal hoch */
+if(r.deleted){if(cur){S[list].splice(S[list].indexOf(cur),1);changed=true}delete S.sh[r.id];continue}
+const nh=hash(r.data);if(nh!==h){if(cur)S[list][S[list].indexOf(cur)]=r.data;else S[list].push(r.data);changed=true}S.sh[r.id]=nh}
+if(changed){const by=f=>(a,b)=>f(a)<f(b)?-1:f(a)>f(b)?1:0;S.ideas.sort(by(d=>String(d.id)));S.done.sort(by(d=>d.day+d.k));S.secret.sort(by(d=>d.k))}}}
+localStorage.setItem('datedate',JSON.stringify(S));
+syncState='Aktuell · '+new Date().toLocaleTimeString('de-CH',{hour:'2-digit',minute:'2-digit'})}
+catch(e){syncState=e&&e.status===404?'Tabelle fehlt: SQL in Supabase ausführen':e&&e.status?'Fehler '+e.status:e&&e.name==='QuotaExceededError'?'Speicher voll':'Keine Verbindung'}
+finally{syncing=false;const l=$('m6');if(l)l.querySelector('small').textContent=syncState;if(again_){again_=false;queueSync()}}}
+function queueSync(ms=600){if(!CLOUD)return;clearTimeout(syncTimer);syncTimer=setTimeout(sync,ms)}
+function logout(){auth=null;localStorage.removeItem('datedate-auth');$('panel').classList.remove('open');$('panel').innerHTML='';reset();gate()}
+function gate(){if($('gate'))return;const g=document.createElement('div');g.id='gate';
+g.innerHTML=`<form class="glass" id="lf"><h2>Date? Date!</h2><p>Gib euren Code ein.</p><input type="email" autocomplete="username" value="${MAIL}" hidden><input type="password" id="pw" autocomplete="current-password" placeholder="Code" aria-label="Code"><p id="le" role="alert"></p><button class="btn primary">Öffnen</button></form>`;
+document.body.appendChild(g);
+$('lf').onsubmit=async e=>{e.preventDefault();const pw=$('pw').value;if(!pw)return;$('le').textContent='Einen Moment …';
+try{await token({email:MAIL,password:pw},'password');g.remove();sync()}
+catch(x){$('le').textContent=x.status===400?'Der Code stimmt nicht.':x.status?'Anmeldung nicht möglich ('+x.status+').':'Keine Verbindung.'}}}
+if(CLOUD){if(!auth)gate();else sync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+addEventListener('online',()=>sync());setInterval(()=>{if(!document.hidden)sync()},30000)}
 </script>
 </body>
 </html>
