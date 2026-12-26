@@ -72,7 +72,14 @@ body.love #level{opacity:1;visibility:visible}body.love #veil.on~#level{opacity:
 body.love #toast{bottom:calc(env(safe-area-inset-bottom) + 200px)!important}
 body.love #circle{transition-duration:0s,.4s,.4s,.2s!important}body.love #veil,body.love #veil.on{transition-duration:.35s,0s,.4s!important}
 body.love .sheet{transition-duration:.4s,.4s,.4s}
+/* iOS 26: die Home-Bildschirm-App bekommt sonst zu wenig Hoehe (WebKit 301108) und zeigt Balken */
+html.app,html.app body{height:100vh;min-height:calc(100% + env(safe-area-inset-top))}
+html.app #bg,html.app #grain,html.app .burst{height:100vh}
+/* Statusleiste: eine gleichfarbige Kante oben, damit iOS keinen eigenen Balken malt */
+#topfill{position:fixed;left:0;right:0;top:0;height:12px;pointer-events:none}
+#grain{-webkit-mask-image:linear-gradient(transparent env(safe-area-inset-top),#000 calc(env(safe-area-inset-top) + 130px));mask-image:linear-gradient(transparent env(safe-area-inset-top),#000 calc(env(safe-area-inset-top) + 130px))}
 </style>
+<script>if(navigator.standalone)document.documentElement.classList.add('app')</script>
 </head>
 <body>
 <style>
@@ -160,7 +167,7 @@ const wo=d=>d.o.split(',').join(' & ');
 const info=d=>[wo(d),d.p,'Kosten '+LV[d.c],dur(d),d.n].filter(Boolean).join(' · ');
 
 /* App war ueber Nacht offen: Datum, Wochentag und Saison neu laden */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open')){try{if(mode)sessionStorage.setItem('dd-mode','1')}catch(e){}location.reload()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&new Date().toDateString()!==now.toDateString()&&!document.querySelector('.sheet.open'))location.reload()});
 
 /* Finger: die Blase folgt dem Finger und schwirrt beim Loslassen aus (keine Freigabe noetig) */
 let tX=0,tY=0,ox=0,oy=0,vx=0,vy=0,gx=0,gy=0,finger=null,grab=false,swiped=false,last=0;
@@ -195,14 +202,19 @@ RED=['196,38,28','244,120,32','72,6,18','146,12,36','176,82,66','247,230,218','2
 const A=CALM.map(c=>c.split(',').map(Number)),Z=RED.map(c=>c.split(',').map(Number));let m=0,mt=0,fm=0,ft=0,lm=0;
 const GR=['128,140,88','196,202,158','40,50,30','86,100,62','150,150,128','244,243,232','198,200,166'].map(c=>c.split(',').map(Number));
 const tone=i=>A[i].map((v,k)=>{const c=(v+(Z[i][k]-v)*m)*(1-fm)+GR[i][k]*fm;return Math.round(lm?c+(LOVE[i][k]-c)*lm:c)}).join(',');
+let topColor='';
 function paint(x=cv.getContext('2d')){m+=(mt-m)*.022;fm+=(ft-fm)*.045;const fx=a=>Math.sin(a)+.35*Math.sin(a*.53+1.7);x.fillStyle=`rgb(${tone(6)})`;x.fillRect(0,0,W,H);const R=Math.max(W,H);
-for(const[n,[a,b,r,,dx,dy,s,p]]of B.entries()){const c=tone(n);const px=(a+dx*1.5*fx(t*s+p)+tX*(.03+p*.008))*W,py=(b+dy*1.5*fx(t*s*.8+p*2)+tY*(.015+p*.004))*H,rr=r*R*(1+.12*Math.sin(t*s*1.3+p))*(n===5?1-.22*m:n<4?1+.14*m:1-.1*m);const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.75)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}}
+for(const[n,[a,b,r,,dx,dy,s,p]]of B.entries()){const c=tone(n);const px=(a+dx*1.5*fx(t*s+p)+tX*(.03+p*.008))*W,py=(b+dy*1.5*fx(t*s*.8+p*2)+tY*(.015+p*.004))*H,rr=r*R*(1+.12*Math.sin(t*s*1.3+p))*(n===5?1-.22*m:n<4?1+.14*m:1-.1*m);const g=x.createRadialGradient(px,py,0,px,py,rr);g.addColorStop(0,`rgba(${c},1)`);g.addColorStop(.45,`rgba(${c},.75)`);g.addColorStop(1,`rgba(${c},0)`);x.fillStyle=g;x.fillRect(0,0,W,H)}
+const P5=tone(5).split(',').map(Number),P0=tone(0).split(',').map(Number),top=P5.map((v,k)=>Math.round(v*.72+P0[k]*.28)).join(',');
+const f=x.createLinearGradient(0,0,0,H*.3);f.addColorStop(0,`rgba(${top},1)`);f.addColorStop(.12,`rgba(${top},1)`);f.addColorStop(.5,`rgba(${top},.5)`);f.addColorStop(1,`rgba(${top},0)`);x.fillStyle=f;x.fillRect(0,0,W,H*.3+1);
+if(x.canvas===cv)topColor=`rgb(${top})`}
 /* Randfarbe des Browsers laufend dem Verlauf angleichen */
 const meta=document.querySelector('meta[name=theme-color]');
-function edge(){const d=x.getImageData(0,0,W,1).data;let a=0,b=0,c=0;for(let i=0;i<d.length;i+=4){a+=d[i];b+=d[i+1];c+=d[i+2]}
-const col=`rgb(${Math.round(a/W)},${Math.round(b/W)},${Math.round(c/W)})`;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=col;meta.content=col}
+const topFill=document.createElement('div');topFill.id='topfill';$('grain').after(topFill);
+function edge(){if(!topColor||topFill.dataset.c===topColor)return;topFill.dataset.c=topColor;
+topFill.style.backgroundColor=document.documentElement.style.backgroundColor=document.body.style.backgroundColor=meta.content=topColor}
 let frame=0;
-function loop(ms){if(frame++%10===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);foodFrame(dt);loveFrame(dt);requestAnimationFrame(loop)}
+function loop(ms){if(frame++%3===0)edge();const dt=Math.min(.05,(ms-prev)/1000);prev=ms;speed+=(target-speed)*.008;t+=dt*speed*1.4;paint();tilt();motion(dt);drawBurst(dt);foodFrame(dt);loveFrame(dt);requestAnimationFrame(loop)}
 size();paint();requestAnimationFrame(loop);addEventListener('resize',()=>{size();paint()});
 
 /* Standort: aktuelle Ortschaft, sonst St. Gallen (Zuhause) */
@@ -252,7 +264,7 @@ S.secret=(S.secret||[]).map(x=>typeof x==='string'?{t:x,img:''}:x);
 const chili=$('chili');
 function setMode(on){mode=on;mt=on?1:0;document.body.classList.toggle('adult',on);chili.style.opacity=on?1:0;chili.style.visibility=on?'visible':'hidden';}
 /* der Modus bleibt beim App-Wechsel an; auch ueber das automatische Neuladen an einem neuen Tag */
-try{if(sessionStorage.getItem('dd-mode')){sessionStorage.removeItem('dd-mode');setMode(true);m=1}}catch(e){}
+{let parent=false;try{parent=localStorage.getItem('dd-parent')==='1'}catch(e){}if(!parent){setMode(true);m=1}}
 chili.onclick=()=>{reset();secretList()};
 const day=$('hold');
 /* Blase: derselbe Verlauf wie der Hintergrund, rund gezeichnet, mit Korn */
@@ -299,7 +311,7 @@ if(alpha<.005)return;
 const k=Math.min(2,devicePixelRatio||1),w=Math.round(el.offsetWidth*k),ht=Math.round(el.offsetHeight*k);if(f.width!==w||f.height!==ht){f.width=w;f.height=ht}
 const g=f.getContext('2d');blobs(fillRed,flow);g.clearRect(0,0,w,ht);g.save();outline(g,w,ht,rx,ry);g.clip();g.drawImage(soft,0,0,w,ht);
 g.globalCompositeOperation='overlay';g.globalAlpha=.3;g.fillStyle=g.createPattern(grainTile,'repeat');g.fillRect(0,0,w,ht);g.restore()}
-function toggle(){const red=!mode;pop(red);setMode(red);mt=m;if(!mode){$('panel').classList.remove('open');$('panel').innerHTML=''}}
+function toggle(){const red=!mode;pop(red);setMode(red);mt=m;try{localStorage.setItem('dd-parent',red?'0':'1')}catch(e){}if(!mode){$('panel').classList.remove('open');$('panel').innerHTML=''}}
 function release(){held=false}
 day.addEventListener('pointerdown',()=>{held=true;holdT=0;holdAt=performance.now();fillRed=!mode});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>day.addEventListener(n,release));
