@@ -97,6 +97,22 @@ body:has(.sheet.open) #toast:not(:empty){top:calc(env(safe-area-inset-top) + 16p
 #sf~* [data-i],[data-i]{min-width:44px;min-height:44px}
 #fresult .row .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
 @media (hover:hover){.item:hover,.chips button:hover,.btn:hover,.x:hover{filter:brightness(1.12);opacity:.85}}
+body:not(.food) #book{display:none!important}
+*,*::before,*::after{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.ortrow{display:flex;gap:8px;align-items:stretch}.ortrow input{flex:1;min-width:0;margin:0}.ortrow .btn{flex:none;width:auto;min-height:44px;margin:0;padding:0 18px}
+.thumb{display:block;position:relative;width:100%;aspect-ratio:16/9;max-height:24vh;margin:10px 0;padding:0;border:0;border-radius:16px;overflow:hidden;background:#222}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb span{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(0,0,0,.6)}
+.thumb span::after{content:'';position:absolute;left:21px;top:16px;border-style:solid;border-width:11px 0 11px 17px;border-color:transparent transparent transparent #fff}
+#fresult{max-height:calc(100% - 110px - env(safe-area-inset-top));overflow-y:auto}
+@media (max-height:760px){#fresult .thumb{max-height:14vh}#fresult h2{font-size:25px}}
+#yt{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;z-index:11;display:grid;place-items:center;background:rgba(10,8,8,.94)}
+#yt .box{display:flex;flex-direction:column;align-items:center;gap:14px;width:min(94vw,860px)}
+#yt iframe{width:100%;aspect-ratio:16/9;max-height:74vh;border:0;border-radius:14px;background:#000}
+#yt .short iframe{width:min(94vw,40vh);aspect-ratio:9/16}
+#yt button,#yt a{color:#fff;background:none;border:0;font:inherit;font-size:16px;min-height:44px;padding:0 14px;text-decoration:none;display:flex;align-items:center}
+#yt button{align-self:flex-end}
 @property --g{syntax:'<number>';inherits:false;initial-value:1}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('app')</script>
@@ -159,7 +175,7 @@ h1,.meta,.btn,.x{transition:color 1.2s,background-color 1.2s,border-color 1.2s}
 <button class="circle" id="circle" aria-label="Date auslosen"><canvas class="fill" id="fill"></canvas></button>
 <div id="veil"></div>
 <p id="toast" role="status" aria-live="polite"></p>
-<button id="book" aria-label="Datejournal"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg></button>
+<button id="book" aria-label="Kochbuch"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M12 6.500C10 5 7 4.500 3.500 5v13c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg></button>
 <button id="chili" aria-label="Geheime Liste"><svg width="26" height="26" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"><path class="pod" d="M15.500 8c2.500.5 3.500 2.500 2.500 5.500-1.800 5-7 7.500-13.500 6.500 4.500-1.500 6.500-3.500 7.500-7C12.800 9.500 13.500 8 15.500 8z"/><path d="M15.800 8c0-2 .8-3.500 2.700-4.500" fill="none"/></svg></button>
 <button id="gear" aria-label="Einstellungen"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.4 1.6.9 2.3-.8 1.7 3-1.8 1.6v1.8l1.8 1.6-1.7 3-2.3-.8-1.6.9-.5 2.4h-3.4l-.5-2.4-1.6-.9-2.3.8-1.7-3L6 11.900V10.1L4.2 8.500l1.7-3 2.300.8 1.6-.9z" stroke-linejoin="round"/></svg></button>
 <section class="sheet glass" id="result" aria-live="polite"><h2 id="rt"></h2><p id="ri"></p><div class="row"><button class="btn" id="again">Nochmal</button><button class="btn primary" id="yes">Machen wir</button></div></section>
@@ -272,11 +288,11 @@ let pick=null,busy=false,timer;
 function pool(){const f=S.f,wt=f.wm==='auto'?live||'egal':f.wm;return S.ideas.filter(d=>(!d.p||here.keys.includes(normOrt(d.p)))&&d.s.includes(season[0])&&(f.b===''||d.c<=+f.b)&&(f.o==='Alle'||d.o.split(',').includes(f.o))&&!(f.nf&&d.full)&&(wt==='egal'||d.w==='egal'||d.w===wt))}
 function choose(){let p=pool();if(!p.length)return null;if(p.length>1&&pick)p=p.filter(d=>d.id!==pick.id);
 const last=S.done[S.done.length-1],recent=S.done.slice(-5).map(d=>d.id);
-const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
+const w=p.map(d=>(recent.includes(d.id)?.15:1)*score(d.id)*(d.p?3:1)*(last&&last.c>=2?(d.c<last.c?3:.3):1));
 let r=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((d,i)=>(r-=w[i])<0)||p[0]}
 function reset(){clearTimeout(timer);busy=false;target=1;$('circle').className='circle';$('result').classList.remove('open');const fr=$('fresult');if(fr)fr.classList.remove('open');const lr=$('lresult');if(lr)lr.classList.remove('open');$('veil').classList.remove('on');queueSync()}
 function welcome(title,text,label,go){reset();show(title,`<p>${text}</p><button class="btn primary wide" id="first">${label}</button>`);$('first').onclick=go}
-function draw(){if(busy)return;if(!S.ideas.length)return welcome('Schön, seid ihr da','Erfasst zuerst eine Date-Idee. Danach schlägt euch der Kreis etwas vor. Nach links wischen: Nachtessen. Unten links das Journal, rechts die Einstellungen.','Erste Idee erfassen',()=>form(null,menu));const n=choose();if(!n){reset();toast(S.ideas.length?'Hier passt nichts. Filter oder Ortschaft prüfen.':'Noch keine Ideen. Ergänze welche.');return}
+function draw(){if(busy)return;if(!S.ideas.length)return welcome('Schön, seid ihr da','Erfasst zuerst eine Date-Idee. Danach schlägt euch der Kreis etwas vor. Nach links wischen: Nachtessen. Unten rechts die Einstellungen.','Erste Idee erfassen',()=>form(null,menu));const n=choose();if(!n){reset();toast(S.ideas.length?'Hier passt nichts. Filter oder Ortschaft prüfen.':'Noch keine Ideen. Ergänze welche.');return}
 const again=$('veil').classList.contains('on');busy=true;$('result').classList.remove('open');$('toast').textContent='';$('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
 timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
 timer=setTimeout(()=>{pick=n;$('rt').textContent=n.t;$('ri').textContent=[wo(n),n.p,dur(n),n.n].filter(Boolean).join(' · ');$('result').classList.add('open');target=1;busy=false},450)},again?950:850)}
@@ -373,7 +389,7 @@ P.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.d
 
 $('yes').onclick=()=>{const e={id:pick.id,t:pick.t,c:pick.c,day:new Date().toLocaleDateString('sv-SE'),stars:0};S.done.push(e);save();$('result').classList.remove('open');
 if(mode&&allowed().length){if(!S.f.wait)S.f.wait=3+Math.floor(Math.random()*3);S.f.gap=(S.f.gap||0)+1;
-if(S.f.gap>=S.f.wait){S.f.gap=0;S.f.wait=0;save();return glide()}save()}journal(e)};
+if(S.f.gap>=S.f.wait){S.f.gap=0;S.f.wait=0;save();return glide()}save()}reset();toast('Viel Spass!')};
 
 /* Einstellungen */
 const P=$('panel');
@@ -385,22 +401,12 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 function show(title,body,back){P.innerHTML=`<div class="head"><h2>${title}</h2><button class="x" aria-label="${back?'Zurück':'Schliessen'}">${back?'‹':'×'}</button></div>${body}`;P.querySelector('.x').onclick=back||(()=>{P.classList.remove('open');reset()});P.classList.add('open');P.scrollTop=0;P.setAttribute('aria-label',title);setTimeout(()=>{if(P.classList.contains('open')&&!P.contains(document.activeElement))P.focus({preventScroll:true})},60)}
 const item=(id,a,b)=>`<button class="item" id="${id}"><span>${a}<small>${b}</small></span><span>›</span></button>`;
 const star='<svg width="34" height="34" viewBox="0 0 24 24" stroke-width="1" stroke-linejoin="round"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1.100 5.800L12 16.800l-5.300 2.800 1.100-5.800L3.500 9.700l5.900-.8z"/></svg>';
-function journal(e,back){let n=e.stars||0;
-const leave=()=>{if(back)back();else{P.classList.remove('open');reset()}};
-show('Datejournal',`<p>${esc(e.t||'Date')} · ${e.day.split('-').reverse().join('.')}</p>
-<div class="stars" id="st">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} von 5 Sternen" aria-pressed="${i<=n}">${star}</button>`).join('')}</div>
-<div class="row"><button class="btn" id="later">Später</button><button class="btn primary" id="js">Speichern</button></div><button type="button" id="jd" style="display:block;margin:14px auto 0;padding:8px;font-size:14px;opacity:.65">Eintrag löschen</button>`,leave);
-[...$('st').children].forEach((b,i,all)=>b.onclick=()=>{n=i+1;all.forEach((o,j)=>o.setAttribute('aria-pressed',j<=i))});
-$('later').onclick=leave;
-let sure=false;$('jd').onclick=()=>{if(!sure){sure=true;$('jd').textContent='Wirklich löschen? Nochmals antippen';return}S.done.splice(S.done.indexOf(e),1);save();toast('Eintrag gelöscht');leave()};
-$('js').onclick=()=>{e.stars=n;save();toast('Bewertung gespeichert');leave()}}
-function journalList(root){show('Datejournal',S.done.length?S.done.map((e,i)=>item('j'+i,esc(e.t||(S.ideas.find(x=>x.id===e.id)||{}).t||'Date'),e.day.split('-').reverse().join('.')+(e.stars?' · '+'★'.repeat(e.stars):' · noch offen'))).reverse().join(''):'<p>Noch keine Einträge.</p>',root?undefined:menu);S.done.forEach((e,i)=>$('j'+i).onclick=()=>journal(e,()=>journalList(root)))}
-function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Dauer, Wetter')+item('m4','Datejournal','Dates mit Sternen bewerten')+(mode?item('m5','Geheime Liste',S.secret.length+' Einträge')+item('m8','Sicherung','Alles speichern oder laden'):'')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
+function menu(){show('Einstellungen',item('m1','Date-Idee ergänzen','Neu erfassen')+item('m2','Bibliothek',S.ideas.length+' Ideen ansehen und ändern')+item('m3','Filter','Budget, Ort, Dauer, Wetter')+(mode?item('m5','Geheime Liste',S.secret.length+' Einträge')+item('m8','Sicherung','Alles speichern oder laden'):'')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState)+item('m7','Abmelden','Code beim nächsten Öffnen nötig'):''));
 if($('m6')){$('m6').onclick=()=>sync();$('m7').onclick=logout}
-$('m4').onclick=()=>journalList();if($('m5')){$('m5').onclick=()=>secretList();$('m8').onclick=()=>backup()}
+if($('m5')){$('m5').onclick=()=>secretList();$('m8').onclick=()=>backup()}
 $('m1').onclick=()=>form(null,menu);$('m2').onclick=library;$('m3').onclick=filters}
 const PARTS=['ideas','done','secret','recipes'];
-function backup(){show('Sicherung',item('bs','Sicherung speichern','Ideen, Journal, Liste und Rezepte als Datei')+item('bl','Sicherung laden','Ergänzt Fehlendes, löscht nichts')+'<input type="file" id="bf" accept=".json,application/json" hidden><p style="font-size:14px;opacity:.7">Die Datei enthält auch die geheime Liste mit Fotos. Bewahre sie privat auf.</p>',menu);
+function backup(){show('Sicherung',item('bs','Sicherung speichern','Ideen, Liste und Rezepte als Datei')+item('bl','Sicherung laden','Ergänzt Fehlendes, löscht nichts')+'<input type="file" id="bf" accept=".json,application/json" hidden><p style="font-size:14px;opacity:.7">Die Datei enthält auch die geheime Liste mit Fotos. Bewahre sie privat auf.</p>',menu);
 $('bs').onclick=saveBackup;$('bl').onclick=()=>$('bf').click();$('bf').onchange=ev=>{const f=ev.target.files[0];if(f)f.text().then(loadBackup)}}
 function saveBackup(){locals();const data={app:'datedate',at:new Date().toISOString()};PARTS.forEach(p=>data[p]=S[p]);
 const name='Date Date Sicherung '+new Date().toLocaleDateString('sv-SE')+'.json',file=new File([JSON.stringify(data)],name,{type:'application/json'});
@@ -421,7 +427,7 @@ const same=a=>a.map(v=>[v,v]);
 const levels=[['1','Tief'],['2','Mittel'],['3','Hoch']],seasons=[['F','Frühling'],['S','Sommer'],['H','Herbst'],['W','Winter']],weather=[['egal','Egal'],['schön','Schön'],['schlecht','Schlecht']];
 function form(d,back){const v=d||{t:'',o:'Zuhause',c:1,h:2,s:Y,w:'egal',p:'',n:''};
 show(d?'Idee ändern':'Neue Idee',`<form id="fm" novalidate><label for="ft">Titel</label><input id="ft" value="${esc(v.t)}" placeholder="z. B. Töpfern">
-<label for="fp">Ortschaft</label><input id="fp" value="${esc(v.p)}" placeholder="leer = überall möglich">
+<label for="fp">Ortschaft</label><div class="ortrow"><input id="fp" value="${esc(v.p)}" placeholder="leer = überall möglich"><button type="button" class="btn" id="hier">Hier</button></div>
 <span class="lab">Wo</span>${chips('fo',same(['Zuhause','Drinnen','Draussen']),v.o.split(','))}
 <span class="lab">Kosten</span>${chips('fc',levels,[String(v.c)])}
 <span class="lab">Dauer</span>${chips('ff',[['1','Ganztagesaktivität']],v.full?['1']:[])}
@@ -443,7 +449,7 @@ function filters(){const f=S.f;show('Filter',`<span class="lab">Budget höchsten
 $('fr').onclick=()=>{Object.assign(f,{b:'',o:'Alle',nf:false,wm:'auto'});save();filters();toast('Filter zurückgesetzt')};
 const up=()=>{f.b=val('b')[0];f.nf=val('n').length>0;f.o=val('o')[0];f.wm=val('w')[0];save()};
 wire('o',false,up);wire('w',false,up);wire('b',false,up);wire('n',true,up)}
-$('book').onclick=()=>{reset();journalList(true)};
+
 $('gear').onclick=()=>{if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();menu()};
 /* ---------- Nachtessen: zweite Seite (nach links wischen) ---------- */
 S.recipes=S.recipes||[];
@@ -485,8 +491,10 @@ addEventListener('pointerdown',e=>{sw=e.isPrimary&&!e.target.closest('input,text
 addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
  if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.4&&free_()){if(dx<0){if(love)setLove(false);else setFood(true)}else if(food)setFood(false);else if(mode)setLove(true)}});
 
+/* traegt die aktuelle Ortschaft ein; ohne Standort nichts raten */
+addEventListener('click',e=>{if(!e.target.closest||!e.target.closest('#hier'))return;if(here===HOME){toast('Standort nicht bekannt. Bitte in den iPhone-Einstellungen erlauben.');locate();return}$('fp').value=here.name});
 addEventListener('keydown',e=>{if($('gate'))return;
-if(e.key==='Escape'){const x=document.querySelector('#panel.open .x');if(x)x.click();else if(!busy&&document.querySelector('.sheet.open'))reset();return}
+if(e.key==='Escape'){if($('yt'))return closeVideo();const x=document.querySelector('#panel.open .x');if(x)x.click();else if(!busy&&document.querySelector('.sheet.open'))reset();return}
 if((e.key!=='ArrowLeft'&&e.key!=='ArrowRight')||e.target.closest('input,textarea,.sheet')||!free_())return;
 const right=e.key==='ArrowRight';if(food){if(!right)setFood(false)}else if(love){if(right)setLove(false)}else if(right)setFood(true);else if(mode)setLove(true)});
 $('veil').onclick=()=>{if(!busy&&($('result').classList.contains('open')||card.classList.contains('open')))reset()};
@@ -501,7 +509,17 @@ function fchoose(){let p=fpool();if(!p.length)return null;if(p.length>1&&fpick)p
  const week=new Date(Date.now()-7*864e5).toLocaleDateString('sv-SE');
  const w=p.map(r=>(r.last&&r.last>week?.2:1)*byStars(r.stars));let n=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((r,i)=>(n-=w[i])<0)||p[0]}
 const linkOf=u=>/^https?:\/\//i.test(u||'')?u:'';
-const linkButton=u=>linkOf(u)?`<a class="btn link" href="${esc(linkOf(u))}" target="_blank" rel="noopener noreferrer">Rezept öffnen ↗</a>`:'';
+/* YouTube-Links bekommen ein Vorschaubild und laufen direkt in der App */
+function ytOf(u){try{const x=new URL(u),h=x.hostname.replace(/^(www|m|music)\./,''),p=x.pathname.split('/').filter(Boolean);let id='';
+if(h==='youtu.be')id=p[0];else if(h==='youtube.com'||h==='youtube-nocookie.com')id=p[0]==='watch'?x.searchParams.get('v'):['shorts','embed','live'].includes(p[0])?p[1]:'';
+return /^[\w-]{11}$/.test(id||'')?{id,short:p[0]==='shorts'}:null}catch(e){return null}}
+const linkButton=u=>{const v=linkOf(u)&&ytOf(u);if(v)return `<button type="button" class="thumb" data-yt="${v.id}" data-short="${v.short?1:''}" aria-label="Video abspielen"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" draggable="false"><span></span></button>`;
+return linkOf(u)?`<a class="btn link" href="${esc(linkOf(u))}" target="_blank" rel="noopener noreferrer">Rezept öffnen ↗</a>`:''};
+function closeVideo(){const o=$('yt');if(o)o.remove()}
+function playVideo(id,short){closeVideo();const o=document.createElement('div');o.id='yt';o.setAttribute('role','dialog');o.setAttribute('aria-label','Video');
+o.innerHTML=`<div class="box${short?' short':''}"><button type="button" id="ytx">Schliessen ✕</button><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">In YouTube öffnen ↗</a></div>`;
+document.body.appendChild(o);$('ytx').onclick=closeVideo;o.onclick=e=>{if(e.target===o)closeVideo()}}
+addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('.thumb[data-yt]');if(t){e.preventDefault();playVideo(t.dataset.yt,t.dataset.short)}});
 const card=document.createElement('section');card.className='sheet glass';card.id='fresult';card.setAttribute('aria-live','polite');
 document.body.insertBefore(card,$('panel'));
 function drawFood(){if(busy)return;const n=fchoose();
@@ -518,7 +536,7 @@ function drawFood(){if(busy)return;const n=fchoose();
 function recipeForm(r,back){const v=r||{t:'',z:1,s:0,h:1,u:'',n:''},lv=a=>a.map((l,i)=>[String(i),l]);
  show(r?'Rezept ändern':'Neues Rezept',`<form id="rf" novalidate><label for="rt_">Gericht</label><input id="rt_" value="${esc(v.t)}">
 <span class="lab">Zeitbedarf</span>${chips('rz',lv(FZ),[String(v.z)])}<span class="lab">Schwierigkeit</span>${chips('rs',lv(FS),[String(v.s)])}<span class="lab">Healthy</span>${chips('rh',lv(FH),[String(v.h)])}
-<label for="ru">Link zum Rezept</label><input id="ru" inputmode="url" autocapitalize="off" autocorrect="off" value="${esc(v.u)}" placeholder="Link hier einsetzen">
+<label for="ru">Link zum Rezept</label><input id="ru" inputmode="url" autocapitalize="off" autocorrect="off" value="${esc(v.u)}" placeholder="Rezept- oder YouTube-Link">
 <span class="lab">Bewertung</span>${starRow(v.stars||0)}<label for="rn">Notiz</label><textarea id="rn" rows="2">${esc(v.n)}</textarea><p id="err" role="alert"></p>${r?linkButton(r.u):''}<button class="btn primary wide">Speichern</button></form>${r?'<button class="del" id="rdel">Rezept löschen</button>':''}`,back);
  wire('rz');wire('rs');wire('rh');let st=v.stars||0;wireStars(x=>st=x);
  $('rf').onsubmit=e=>{e.preventDefault();const t=$('rt_').value.trim(),raw=$('ru').value.trim();
@@ -529,7 +547,7 @@ function recipeForm(r,back){const v=r||{t:'',z:1,s:0,h:1,u:'',n:''},lv=a=>a.map(
  if(r)$('rdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}
   const i=S.recipes.findIndex(x=>x.id===r.id);if(i>=0)S.recipes.splice(i,1);save();cookbook(cbBack)}}
 let cbBack;
-function cookbook(back){cbBack=back;show('Kochbuch',item('radd','Rezept ergänzen','Neu erfassen')+S.recipes.map((r,i)=>item('r'+i,esc(r.t),esc([FZ[r.z],FS[r.s],FH[r.h],linkOf(r.u)?'mit Link':'',r.stars?'★'.repeat(r.stars):''].filter(Boolean).join(' · ')))).join(''),back);
+function cookbook(back){cbBack=back;show('Kochbuch',item('radd','Rezept ergänzen','Neu erfassen')+S.recipes.map((r,i)=>item('r'+i,esc(r.t),esc([FZ[r.z],FS[r.s],FH[r.h],ytOf(r.u)?'mit Video':linkOf(r.u)?'mit Link':'',r.stars?'★'.repeat(r.stars):''].filter(Boolean).join(' · ')))).join(''),back);
  $('radd').onclick=()=>recipeForm(null,()=>cookbook(back));
  S.recipes.forEach((r,i)=>$('r'+i).onclick=()=>recipeForm(r,()=>cookbook(back)))}
 function foodFilter(){const f=S.f.food,row=(id,label,a)=>`<span class="lab">${label}</span>${chips(id,[['','Egal'],...a.slice(0,2).map((l,i)=>[String(i),l])],[f[id[1]]])}`;
@@ -539,9 +557,9 @@ function foodFilter(){const f=S.f.food,row=(id,label,a)=>`<span class="lab">${la
 function foodMenu(){show('Nachtessen',item('n1','Rezept ergänzen','Mit Link aus dem Internet')+item('n2','Kochbuch',S.recipes.length+' Rezepte ansehen und ändern')+item('n3','Filter','Zeit, Schwierigkeit, Healthy')+item('n4','Zurück zu den Dates','Oder nach rechts wischen')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState):''));
  $('n1').onclick=()=>{cbBack=foodMenu;recipeForm(null,foodMenu)};$('n2').onclick=()=>cookbook(foodMenu);$('n3').onclick=foodFilter;
  $('n4').onclick=()=>{P.classList.remove('open');reset();setFood(false)};if($('m6'))$('m6').onclick=()=>sync()}
-{const gear=$('gear').onclick,book=$('book').onclick;
+{const gear=$('gear').onclick;
 $('gear').onclick=e=>{if(!food)return gear(e);if(P.classList.contains('open')){P.classList.remove('open');reset();return}reset();foodMenu()};
-$('book').onclick=e=>{if(!food)return book(e);reset();cookbook()};}
+$('book').onclick=()=>{reset();cookbook()};}
 
 /* ---------- Nur wir: dritte Seite (im Chili-Modus nach rechts wischen) ---------- */
 /* Grafiken: freigestellt und in weiss dargestellt; das Original bleibt gespeichert */
