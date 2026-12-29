@@ -113,6 +113,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 #yt .short iframe{width:min(94vw,40vh);aspect-ratio:9/16}
 #yt button,#yt a{color:#fff;background:none;border:0;font:inherit;font-size:16px;min-height:44px;padding:0 14px;text-decoration:none;display:flex;align-items:center}
 #yt button{align-self:flex-end}
+.rphoto{display:block;width:100%;aspect-ratio:16/9;max-height:24vh;object-fit:cover;border-radius:16px;margin:10px 0}
+.pick{display:flex!important;align-items:center;justify-content:center;min-height:48px;border:1px dashed currentColor;border-radius:14px;margin:0 0 12px;cursor:pointer;opacity:.85!important;font-size:15px!important}
+@media (max-height:760px){#fresult .rphoto{max-height:14vh}}
 @property --g{syntax:'<number>';inherits:false;initial-value:1}
 </style>
 <script>if(navigator.standalone)document.documentElement.classList.add('app')</script>
@@ -454,7 +457,7 @@ $('gear').onclick=()=>{if(P.classList.contains('open')){P.classList.remove('open
 /* ---------- Nachtessen: zweite Seite (nach links wischen) ---------- */
 S.recipes=S.recipes||[];
 S.f.food=S.f.food||{z:'',s:'',h:''};
-const FZ=['bis 20 Min.','20–45 Min.','über 45 Min.'],FS=['Einfach','Mittel','Anspruchsvoll'],FH=['Leicht','Ausgewogen','Deftig'];
+const FZ=['bis 20 Min.','20–45 Min.','über 45 Min.'],FS=['Einfach','Mittel','Anspruchsvoll'];
 let food=false,fp=0,ftime=0,fpick=null;
 /* Burger: vier Scheiben des Kreises, die sich zu Broetchen, Salat, Fleisch und Broetchen oeffnen */
 const circ=y=>Math.sqrt(Math.max(0,1e4-y*y)),soft4=(k,w)=>w*Math.pow(Math.max(0,1-k*k*k*k),.3);
@@ -501,10 +504,10 @@ $('veil').onclick=()=>{if(!busy&&($('result').classList.contains('open')||card.c
 const byStars=v=>!v?1:v>=5?3:v>=4?2:v>=3?1:v>=2?.5:.25;
 const starRow=n=>`<div class="stars" id="fst">${[1,2,3,4,5].map(i=>`<button type="button" aria-label="${i} von 5 Sternen" aria-pressed="${i<=n}">${star}</button>`).join('')}</div>`;
 function wireStars(set){const b=[...$('fst').children];b.forEach((el,i)=>el.onclick=()=>{set(i+1);b.forEach((o,k)=>o.setAttribute('aria-pressed',k<=i))})}
-function rate(r){let n=r.stars||0;show('Wie war’s?',`<p>${esc(r.t)}</p>${linkButton(r.u)}${starRow(n)}<div class="row"><button class="btn" id="flater">Später</button><button class="btn primary" id="fsave">Speichern</button></div>`,()=>{P.classList.remove('open');reset()});
+function rate(r){let n=r.stars||0;show('Wie war’s?',`<p>${esc(r.t)}</p>${media(r)}${starRow(n)}<div class="row"><button class="btn" id="flater">Später</button><button class="btn primary" id="fsave">Speichern</button></div>`,()=>{P.classList.remove('open');reset()});
  wireStars(v=>n=v);const leave=()=>{P.classList.remove('open');reset()};
  $('flater').onclick=leave;$('fsave').onclick=()=>{const x=S.recipes.find(x=>x.id===r.id);if(x){x.stars=n;save()}toast('Bewertung gespeichert');leave()}}
-function fpool(){const f=S.f.food;return S.recipes.filter(r=>(f.z===''||r.z<=+f.z)&&(f.s===''||r.s<=+f.s)&&(f.h===''||r.h<=+f.h))}
+function fpool(){const f=S.f.food;return S.recipes.filter(r=>(f.z===''||r.z<=+f.z)&&(f.s===''||r.s<=+f.s))}
 function fchoose(){let p=fpool();if(!p.length)return null;if(p.length>1&&fpick)p=p.filter(r=>r.id!==fpick.id);
  const week=new Date(Date.now()-7*864e5).toLocaleDateString('sv-SE');
  const w=p.map(r=>(r.last&&r.last>week?.2:1)*byStars(r.stars));let n=Math.random()*w.reduce((a,b)=>a+b,0);return p.find((r,i)=>(n-=w[i])<0)||p[0]}
@@ -515,6 +518,7 @@ if(h==='youtu.be')id=p[0];else if(h==='youtube.com'||h==='youtube-nocookie.com')
 return /^[\w-]{11}$/.test(id||'')?{id,short:p[0]==='shorts'}:null}catch(e){return null}}
 const linkButton=u=>{const v=linkOf(u)&&ytOf(u);if(v)return `<button type="button" class="thumb" data-yt="${v.id}" data-short="${v.short?1:''}" aria-label="Video abspielen"><img src="https://i.ytimg.com/vi/${v.id}/hqdefault.jpg" alt="" draggable="false"><span></span></button>`;
 return linkOf(u)?`<a class="btn link" href="${esc(linkOf(u))}" target="_blank" rel="noopener noreferrer">Rezept öffnen ↗</a>`:''};
+const media=r=>{const video=linkOf(r.u)&&ytOf(r.u);return (!video&&r.img?`<img class="rphoto" src="${esc(r.img)}" alt="" draggable="false">`:'')+linkButton(r.u)};
 function closeVideo(){const o=$('yt');if(o)o.remove()}
 function playVideo(id,short){closeVideo();const o=document.createElement('div');o.id='yt';o.setAttribute('role','dialog');o.setAttribute('aria-label','Video');
 o.innerHTML=`<div class="box${short?' short':''}"><button type="button" id="ytx">Schliessen ✕</button><iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0" title="Video" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">In YouTube öffnen ↗</a></div>`;
@@ -528,33 +532,57 @@ function drawFood(){if(busy)return;const n=fchoose();
  $('circle').style.setProperty('--k',Math.hypot(innerWidth,innerHeight)/$('circle').offsetWidth*1.05);$('circle').className='circle go';target=1.8;
  timer=setTimeout(()=>{$('circle').className='circle gone';$('veil').classList.add('on');
  timer=setTimeout(()=>{fpick=n;
-  card.innerHTML=`<h2>${esc(n.t)}</h2><dl><div><dt>Zeitbedarf</dt><dd>${FZ[n.z]}</dd></div><div><dt>Schwierigkeit</dt><dd>${FS[n.s]}</dd></div><div><dt>Healthy</dt><dd>${FH[n.h]}</dd></div></dl>${n.n?`<p>${esc(n.n)}</p>`:''}${linkButton(n.u)}<div class="row"><button class="btn" id="fagain">Nochmal</button><button class="btn primary" id="fyes">Das kochen wir</button></div>`;
+  card.innerHTML=`<h2>${esc(n.t)}</h2><dl><div><dt>Zeitbedarf</dt><dd>${FZ[n.z]}</dd></div><div><dt>Schwierigkeit</dt><dd>${FS[n.s]}</dd></div></dl>${n.n?`<p>${esc(n.n)}</p>`:''}${media(n)}<div class="row"><button class="btn" id="fagain">Nochmal</button><button class="btn primary" id="fyes">Das kochen wir</button></div>`;
   $('fagain').onclick=()=>{card.classList.remove('open');setTimeout(drawFood,150)};
   $('fyes').onclick=()=>{const r=S.recipes.find(r=>r.id===n.id);if(r){r.last=new Date().toLocaleDateString('sv-SE');save();reset();rate(r)}else reset()};
   card.classList.add('open');target=1;busy=false},450)},again?950:850)}
 
 function recipeForm(r,back){const v=r||{t:'',z:1,s:0,h:1,u:'',n:''},lv=a=>a.map((l,i)=>[String(i),l]);
  show(r?'Rezept ändern':'Neues Rezept',`<form id="rf" novalidate><label for="rt_">Gericht</label><input id="rt_" value="${esc(v.t)}">
-<span class="lab">Zeitbedarf</span>${chips('rz',lv(FZ),[String(v.z)])}<span class="lab">Schwierigkeit</span>${chips('rs',lv(FS),[String(v.s)])}<span class="lab">Healthy</span>${chips('rh',lv(FH),[String(v.h)])}
+<span class="lab">Zeitbedarf</span>${chips('rz',lv(FZ),[String(v.z)])}<span class="lab">Schwierigkeit</span>${chips('rs',lv(FS),[String(v.s)])}
+<span class="lab">Küche</span>${chips('rk',[['','Automatisch'],...KITCHEN.map(k=>[k[0],k[1]]),['other','Anderes']],[v.cat||''])}
 <label for="ru">Link zum Rezept</label><input id="ru" inputmode="url" autocapitalize="off" autocorrect="off" value="${esc(v.u)}" placeholder="Rezept- oder YouTube-Link">
-<span class="lab">Bewertung</span>${starRow(v.stars||0)}<label for="rn">Notiz</label><textarea id="rn" rows="2">${esc(v.n)}</textarea><p id="err" role="alert"></p>${r?linkButton(r.u):''}<button class="btn primary wide">Speichern</button></form>${r?'<button class="del" id="rdel">Rezept löschen</button>':''}`,back);
- wire('rz');wire('rs');wire('rh');let st=v.stars||0;wireStars(x=>st=x);
+<span class="lab">Foto</span><div id="rpv"></div><label class="pick" for="rph" id="rpl">Foto hinzufügen</label><input type="file" id="rph" accept="image/*" hidden><span class="lab">Bewertung</span>${starRow(v.stars||0)}<label for="rn">Notiz</label><textarea id="rn" rows="2">${esc(v.n)}</textarea><p id="err" role="alert"></p>${r?linkButton(r.u):''}<button class="btn primary wide">Speichern</button></form>${r?'<button class="del" id="rdel">Rezept löschen</button>':''}`,back);
+ wire('rz');wire('rs');wire('rk');let st=v.stars||0;wireStars(x=>st=x);
+ let photo=v.img||'',busyPhoto=false;
+ const preview=()=>{$('rpv').innerHTML=photo?`<img class="rphoto" src="${esc(photo)}" alt="Foto zum Rezept"><button type="button" class="del" id="rpx">Foto entfernen</button>`:'';$('rpl').textContent=photo?'Anderes Foto wählen':'Foto hinzufügen';if(photo)$('rpx').onclick=()=>{photo='';preview()}};preview();
+ $('rph').onchange=ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;busyPhoto=true;$('rpl').textContent='Foto wird geladen …';photoSmall(f,u=>{busyPhoto=false;if($('rpv')){photo=u;preview()}})};
  $('rf').onsubmit=e=>{e.preventDefault();const t=$('rt_').value.trim(),raw=$('ru').value.trim();
   const found=raw.match(/https?:\/\/\S+/i),u=found?found[0]:raw&&!/\s/.test(raw)&&raw.includes('.')&&!/^[a-z]+:/i.test(raw)?'https://'+raw:'';
-  if(!t){$('err').textContent='Bitte ein Gericht angeben.';return}if(raw&&!u){$('err').textContent='Das sieht nicht nach einem Link aus.';return}
-  const n={id:r?r.id:'r'+uid(),t,z:+val('rz')[0],s:+val('rs')[0],h:+val('rh')[0],u,n:$('rn').value.trim(),stars:st,last:r?r.last||'':''};
-  const i=r?S.recipes.findIndex(x=>x.id===r.id):-1;if(i<0)S.recipes.push(n);else S.recipes[i]=n;save();cookbook(cbBack)};
+  if(busyPhoto){$('err').textContent='Das Foto lädt noch.';return}if(!t){$('err').textContent='Bitte ein Gericht angeben.';return}if(raw&&!u){$('err').textContent='Das sieht nicht nach einem Link aus.';return}
+  const n={id:r?r.id:'r'+uid(),t,z:+val('rz')[0],s:+val('rs')[0],u,n:$('rn').value.trim(),stars:st,last:r?r.last||'':'',img:photo,cat:val('rk')[0]||'',vt:r&&r.u===u?r.vt||'':''};
+  const i=r?S.recipes.findIndex(x=>x.id===r.id):-1,before=S.recipes.slice();if(i<0)S.recipes.push(n);else S.recipes[i]=n;if(!store()){S.recipes=before;return}save();cbCat='';cookbook(cbBack);videoTitle(n.id)};
  if(r)$('rdel').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}
   const i=S.recipes.findIndex(x=>x.id===r.id);if(i>=0)S.recipes.splice(i,1);save();cookbook(cbBack)}}
-let cbBack;
-function cookbook(back){cbBack=back;show('Kochbuch',item('radd','Rezept ergänzen','Neu erfassen')+S.recipes.map((r,i)=>item('r'+i,esc(r.t),esc([FZ[r.z],FS[r.s],FH[r.h],ytOf(r.u)?'mit Video':linkOf(r.u)?'mit Link':'',r.stars?'★'.repeat(r.stars):''].filter(Boolean).join(' · ')))).join(''),back);
+/* Kueche aus Name, Notiz, Link und Videotitel erraten; von Hand waehlbar (r.cat) */
+const KITCHEN=[
+['grill','Grillieren',/grill|bbq|barbecue|spiess|bratwurst|cervelat|plancha|smoker|spareribs/],
+['asia','Asiatisch',/asia|curry|\bwok|sushi|maki|ramen|pho\b|pad.?thai|thai|teriyaki|soja|miso|kimchi|dumpling|gyoza|bao\b|udon|soba|satay|nasi|bami|bibimbap|dal\b|dhal|tikka|masala|naan|biryani|korean|japan|chines|indisch|vietnam|poke/],
+['ital','Italienisch',/italien|pasta|spaghetti|penne|tagliatelle|linguine|rigatoni|lasagne|ravioli|tortellini|gnocchi|risotto|pizza|focaccia|bruschetta|carbonara|bolognese|pesto|tiramisu|caprese|parmigiana|minestrone|ossobuco|saltimbocca/],
+['mex','Mexikanisch',/mexi|taco|burrito|quesadilla|enchilada|fajita|nacho|guacamole|chili con|chili sin|tortilla/],
+['med','Mediterran',/mediterran|griech|greek|tzatziki|souvlaki|moussaka|feta|hummus|falafel|shakshuka|couscous|tabouleh|paella|tapas|oriental|libanes|tuerk|turk|marokk|tajine/],
+['ch','Schweizer',/schweizer|roesti|rosti|raclette|fondue|aelpler|alpler|geschnetzelt|capuns|pizokel|spaetzli|spatzli|hoernli|hornli|cordon.?bleu|birchermues|zopf|wähe|waehe|wahe/]];
+const plain=t=>String(t||'').toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function kitchen(r){if(r.cat)return r.cat;let link=r.u||'';try{const x=new URL(link);link=ytOf(link)?'':decodeURIComponent(x.pathname)}catch(e){}
+const text=plain([r.t,r.n,r.vt,link].join(' ').replace(/[-_\/]/g,' '));const hit=KITCHEN.find(k=>k[2].test(text));return hit?hit[0]:'other'}
+const kitchenName=k=>(KITCHEN.find(x=>x[0]===k)||[0,'Anderes'])[1];
+/* Videotitel nachladen, wenn moeglich; klappt das nicht, zaehlen Name und Notiz */
+async function videoTitle(id){const r=S.recipes.find(x=>x.id===id),v=r&&!r.vt&&linkOf(r.u)&&ytOf(r.u);if(!v)return;
+try{const j=await(await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+v.id))).json();const now=S.recipes.find(x=>x.id===id);if(now&&j.title){now.vt=String(j.title).slice(0,200);save()}}catch(e){}}
+let cbBack,cbCat='';
+function cookbook(back){cbBack=back;
+ const used=[...KITCHEN.map(k=>k[0]),'other'].filter(k=>S.recipes.some(x=>kitchen(x)===k));if(!used.includes(cbCat))cbCat='';
+ const tabs=used.length>1?chips('cbk',[['','Alle'],...used.map(k=>[k,kitchenName(k)])],[cbCat]):'';
+ const list=S.recipes.map((r,i)=>cbCat&&kitchen(r)!==cbCat?'':item('r'+i,esc(r.t),esc([kitchenName(kitchen(r)),FZ[r.z],FS[r.s],ytOf(r.u)?'mit Video':linkOf(r.u)?'mit Link':'',r.stars?'★'.repeat(r.stars):''].filter(Boolean).join(' · ')))).join('');
+ show('Kochbuch',tabs+item('radd','Rezept ergänzen','Neu erfassen')+list,back);
+ if(tabs)wire('cbk',false,()=>{cbCat=val('cbk')[0]||'';cookbook(back)});
  $('radd').onclick=()=>recipeForm(null,()=>cookbook(back));
- S.recipes.forEach((r,i)=>$('r'+i).onclick=()=>recipeForm(r,()=>cookbook(back)))}
+ S.recipes.forEach((r,i)=>{if($('r'+i))$('r'+i).onclick=()=>recipeForm(r,()=>cookbook(back))})}
 function foodFilter(){const f=S.f.food,row=(id,label,a)=>`<span class="lab">${label}</span>${chips(id,[['','Egal'],...a.slice(0,2).map((l,i)=>[String(i),l])],[f[id[1]]])}`;
- show('Filter',row('fz','Zeit höchstens',FZ)+row('fs','Schwierigkeit höchstens',FS)+row('fh','Healthy mindestens',FH)+'<button class="btn wide" id="ffr" style="margin-top:22px">Filter zurücksetzen</button>',foodMenu);
- const up=()=>{S.f.food={z:val('fz')[0],s:val('fs')[0],h:val('fh')[0]};save()};wire('fz',false,up);wire('fs',false,up);wire('fh',false,up);
+ show('Filter',row('fz','Zeit höchstens',FZ)+row('fs','Schwierigkeit höchstens',FS)+'<button class="btn wide" id="ffr" style="margin-top:22px">Filter zurücksetzen</button>',foodMenu);
+ const up=()=>{S.f.food={z:val('fz')[0],s:val('fs')[0]};save()};wire('fz',false,up);wire('fs',false,up);
  $('ffr').onclick=()=>{S.f.food={z:'',s:'',h:''};save();foodFilter()}}
-function foodMenu(){show('Nachtessen',item('n1','Rezept ergänzen','Mit Link aus dem Internet')+item('n2','Kochbuch',S.recipes.length+' Rezepte ansehen und ändern')+item('n3','Filter','Zeit, Schwierigkeit, Healthy')+item('n4','Zurück zu den Dates','Oder nach rechts wischen')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState):''));
+function foodMenu(){show('Nachtessen',item('n1','Rezept ergänzen','Mit Link aus dem Internet')+item('n2','Kochbuch',S.recipes.length+' Rezepte ansehen und ändern')+item('n3','Filter','Zeit und Schwierigkeit')+item('n4','Zurück zu den Dates','Oder nach rechts wischen')+(CLOUD&&auth?item('m6','Gemeinsam speichern',syncState):''));
  $('n1').onclick=()=>{cbBack=foodMenu;recipeForm(null,foodMenu)};$('n2').onclick=()=>cookbook(foodMenu);$('n3').onclick=foodFilter;
  $('n4').onclick=()=>{P.classList.remove('open');reset();setFood(false)};if($('m6'))$('m6').onclick=()=>sync()}
 {const gear=$('gear').onclick;
